@@ -1,0 +1,31 @@
+name: Update data
+# Manual only: run it after a race weekend (Actions tab -> Update data -> Run workflow).
+on:
+  workflow_dispatch:
+    inputs:
+      years:
+        description: "Seasons to refresh, space-separated (blank = current season)"
+        required: false
+        default: ""
+permissions:
+  contents: write
+concurrency: update-data
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install numpy pandas
+      - name: Download, cross-check (Jolpica + OpenF1), rerun the model, rebuild pages
+        run: python -I pipeline/update.py ${{ github.event.inputs.years }}
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add pace luck assets index.html
+          git diff --cached --quiet && echo "No changes" || git commit -m "Update data: ${{ github.event.inputs.years || 'current season' }}"
+          git push

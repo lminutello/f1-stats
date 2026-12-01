@@ -1,0 +1,39 @@
+{
+ "source": "DraftKings / sportsbook boards, March 2021 (via SportsBettingDime, Yahoo)",
+ "odds": {
+  "HAM": "2/5",
+  "VER": "5/1",
+  "BOT": "9/1",
+  "PER": "18/1",
+  "LEC": "25/1",
+  "RIC": "50/1",
+  "ALO": "66/1",
+  "SAI": "100/1",
+  "VET": "100/1",
+  "OCO": "+15000",
+  "GAS": "+20000",
+  "RAI": "+50000",
+  "GIO": "+100000",
+  "MSC": "+100000",
+  "LAT": "+200000",
+  "MAZ": "+200000"
+ },
+ "fav": {
+  "NOR-RIC": [
+   "RIC",
+   "Ricciardo 50/1; Norris longer"
+  ],
+  "GAS-TSU": [
+   "GAS",
+   "Tsunoda (rookie) longer than Gasly"
+  ],
+  "STR-VET": [
+   "VET",
+   "close: Vettel 100/1, Stroll 100/1 or longer depending on the book"
+  ],
+  "LAT-RUS": [
+   "RUS",
+   "Latifi +200000; Russell shorter"
+  ]
+ }
+}

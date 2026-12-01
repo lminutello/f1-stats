@@ -1,0 +1,52 @@
+{
+ "source": "DraftKings pre-season board (via WSN); top prices from standard 2020 pre-season boards",
+ "odds": {
+  "HAM": "-182",
+  "RIC": "+10000",
+  "NOR": "+20000",
+  "OCO": "+20000",
+  "GAS": "+50000",
+  "KVY": "+50000",
+  "STR": "+50000",
+  "RAI": "+75000",
+  "GIO": "+100000",
+  "GRO": "+100000",
+  "MAG": "+100000",
+  "LAT": "+150000",
+  "RUS": "+150000"
+ },
+ "fav": {
+  "BOT-HAM": [
+   "HAM",
+   "Hamilton the outright favourite"
+  ],
+  "ALB-VER": [
+   "VER",
+   "Verstappen second favourite behind Hamilton"
+  ],
+  "PER-STR": [
+   "PER",
+   "Stroll +50000; Perez priced shorter"
+  ],
+  "NOR-SAI": [
+   "SAI",
+   "Norris +20000; Sainz priced shorter"
+  ],
+  "LEC-VET": [
+   "LEC",
+   "close: Leclerc slightly shorter than Vettel on most boards"
+  ],
+  "GAS-KVY": [
+   "GAS",
+   "no pre-season price found that separates them; better championship finish the year before (rookies last)"
+  ],
+  "GRO-MAG": [
+   "MAG",
+   "no pre-season price found that separates them; better championship finish the year before (rookies last)"
+  ],
+  "LAT-RUS": [
+   "RUS",
+   "no pre-season price found that separates them; better championship finish the year before (rookies last)"
+  ]
+ }
+}

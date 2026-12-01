@@ -1,0 +1,44 @@
+{
+ "source": "UK bookmakers, Feb 2025 (via GrandPrix247, Racing Sports Cars)",
+ "odds": {
+  "NOR": "9/4",
+  "VER": "5/2",
+  "LEC": "4/1",
+  "HAM": "11/2",
+  "PIA": "8/1",
+  "RUS": "11/1",
+  "LAW": "35/1",
+  "ANT": "55/1",
+  "TSU": "70/1",
+  "ALO": "80/1",
+  "SAI": "150/1",
+  "GAS": "150/1",
+  "ALB": "300/1"
+ },
+ "fav": {
+  "HAD-LAW": [
+   "LAW",
+   "Lawson 35/1 (priced as a Red Bull driver); Hadjar longer"
+  ],
+  "BEA-OCO": [
+   "OCO",
+   "no pre-season price found that separates them; better championship finish the year before (rookies last)"
+  ],
+  "BOR-HUL": [
+   "HUL",
+   "no pre-season price found that separates them; better championship finish the year before (rookies last)"
+  ],
+  "COL-GAS": [
+   "GAS",
+   "Gasly 150/1; Colapinto not on the pre-season grid"
+  ],
+  "DOO-GAS": [
+   "GAS",
+   "Gasly 150/1; Doohan longer"
+  ],
+  "ALO-STR": [
+   "ALO",
+   "Alonso 80/1; Stroll longer"
+  ]
+ }
+}

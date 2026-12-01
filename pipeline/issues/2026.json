@@ -1,0 +1,163 @@
+[
+ {
+  "d": "RUS",
+  "r": "QAT",
+  "from": 2,
+  "to": 99,
+  "note": "Debris lodged in the floor from lap 2"
+ },
+ {
+  "d": "NOR",
+  "r": "QAT",
+  "from": 1,
+  "to": 99,
+  "note": "Kerb strike caused significant damage (lap not reported)"
+ },
+ {
+  "d": "HAD",
+  "r": "QAT",
+  "from": 1,
+  "to": 99,
+  "note": "Car damage; a second a lap slower than Verstappen afterwards"
+ },
+ {
+  "d": "ANT",
+  "r": "GBR",
+  "from": 41,
+  "to": 99,
+  "note": "Broken left-front wheel shield"
+ },
+ {
+  "d": "ANT",
+  "r": "BCN",
+  "from": 61,
+  "to": 99,
+  "note": "Front wing damage, then engine failure"
+ },
+ {
+  "d": "ANT",
+  "r": "BRA",
+  "from": 1,
+  "to": 99,
+  "note": "Suspension problem, two spins"
+ },
+ {
+  "d": "ANT",
+  "r": "AZE",
+  "from": 39,
+  "to": 99,
+  "note": "Floor damage from contact with Bearman"
+ },
+ {
+  "d": "ANT",
+  "r": "LVG",
+  "from": 50,
+  "to": 99,
+  "note": "Power loss on the final lap"
+ },
+ {
+  "d": "VER",
+  "r": "HUN",
+  "from": 1,
+  "to": 99,
+  "note": "Damper failure and gearbox-shift problems"
+ },
+ {
+  "d": "VER",
+  "r": "USA",
+  "from": 1,
+  "to": 99,
+  "note": "Front-wing and engine-braking problems"
+ },
+ {
+  "d": "RUS",
+  "r": "GBR",
+  "from": 28,
+  "to": 35,
+  "note": "Slow right-rear puncture"
+ },
+ {
+  "d": "RUS",
+  "r": "LVG",
+  "from": 48,
+  "to": 99,
+  "note": "Hit the barrier at Turn 5"
+ },
+ {
+  "d": "HAM",
+  "r": "MIA",
+  "from": 1,
+  "to": 99,
+  "note": "Damage from lap-1 contact with Colapinto"
+ },
+ {
+  "d": "HAM",
+  "r": "ESP",
+  "from": 1,
+  "to": 99,
+  "note": "Brake failure"
+ },
+ {
+  "d": "LEC",
+  "r": "HUN",
+  "from": 50,
+  "to": 99,
+  "note": "Car problem in the final 20 laps"
+ },
+ {
+  "d": "LEC",
+  "r": "MIA",
+  "from": 57,
+  "to": 99,
+  "note": "Hit the wall on the final lap"
+ },
+ {
+  "d": "PIA",
+  "r": "BEL",
+  "from": 8,
+  "to": 99,
+  "note": "Bodywork damage from contact with Leclerc"
+ },
+ {
+  "d": "HAD",
+  "r": "MON",
+  "from": 1,
+  "to": 99,
+  "note": "Engine-braking and gear-selection problems"
+ },
+ {
+  "d": "HAD",
+  "r": "MEX",
+  "from": 1,
+  "to": 99,
+  "note": "Damage from lap-1 contact with Russell"
+ },
+ {
+  "d": "HAD",
+  "r": "LVG",
+  "from": 25,
+  "to": 99,
+  "note": "Power loss and broken front wing"
+ },
+ {
+  "d": "HAD",
+  "r": "USA",
+  "from": 1,
+  "to": 99,
+  "note": "Incorrect throttle mapping"
+ },
+ {
+  "d": "HAD",
+  "r": "BHR",
+  "from": 48,
+  "to": 99,
+  "note": "Battery problem in the closing laps"
+ },
+ {
+  "d": "BEA",
+  "r": "USA",
+  "from": 1,
+  "to": 99,
+  "note": "Damage and handling problem after contact with Gasly"
+ }
+]

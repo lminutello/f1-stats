@@ -1,0 +1,55 @@
+{
+ "source": "FanDuel, 27 Feb 2023 (via Boardroom)",
+ "odds": {
+  "VER": "-160",
+  "HAM": "+500",
+  "LEC": "+500",
+  "RUS": "+1400",
+  "PER": "+2000",
+  "SAI": "+2500",
+  "ALO": "+2800",
+  "NOR": "+17000",
+  "DEV": "+20000",
+  "PIA": "+20000",
+  "MAG": "+20000",
+  "BOT": "+20000",
+  "ZHO": "+20000",
+  "GAS": "+20000",
+  "TSU": "+20000",
+  "STR": "+20000",
+  "ALB": "+20000",
+  "OCO": "+20000",
+  "SAR": "+20000",
+  "HUL": "+20000"
+ },
+ "fav": {
+  "GAS-OCO": [
+   "OCO",
+   "no pre-season price found that separates them; better championship finish the year before (rookies last)"
+  ],
+  "ALB-SAR": [
+   "ALB",
+   "no pre-season price found that separates them; better championship finish the year before (rookies last)"
+  ],
+  "DEV-TSU": [
+   "TSU",
+   "no pre-season price found that separates them; better championship finish the year before (rookies last)"
+  ],
+  "RIC-TSU": [
+   "RIC",
+   "Ricciardo not on the pre-season grid; no pre-season price found that separates them; better championship finish the year before (rookies last)"
+  ],
+  "LAW-TSU": [
+   "TSU",
+   "Lawson not on the pre-season grid; no pre-season price found that separates them; better championship finish the year before (rookies last)"
+  ],
+  "BOT-ZHO": [
+   "BOT",
+   "no pre-season price found that separates them; better championship finish the year before (rookies last)"
+  ],
+  "HUL-MAG": [
+   "MAG",
+   "no pre-season price found that separates them; better championship finish the year before (rookies last)"
+  ]
+ }
+}

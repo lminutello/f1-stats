@@ -1,0 +1,45 @@
+{
+ "source": "WynnBET / sportsbook boards, Dec 2021 - Mar 2022 (via Beyond the Flag, Yahoo, Scores and Stats)",
+ "odds": {
+  "HAM": "+125",
+  "VER": "+190",
+  "RUS": "+550",
+  "LEC": "+1100",
+  "BOT": "+20000",
+  "TSU": "+40000",
+  "ALB": "+40000",
+  "LAT": "+50000",
+  "MSC": "+75000",
+  "ZHO": "+75000"
+ },
+ "fav": {
+  "PER-VER": [
+   "VER",
+   "Verstappen second favourite"
+  ],
+  "LEC-SAI": [
+   "LEC",
+   "Leclerc +1100; Sainz longer"
+  ],
+  "ALO-OCO": [
+   "ALO",
+   "Alonso shorter than Ocon"
+  ],
+  "NOR-RIC": [
+   "NOR",
+   "Norris shorter than Ricciardo"
+  ],
+  "STR-VET": [
+   "VET",
+   "Vettel shorter than Stroll"
+  ],
+  "GAS-TSU": [
+   "GAS",
+   "Gasly shorter than Tsunoda +40000"
+  ],
+  "MAG-MSC": [
+   "MSC",
+   "close: Magnussen signed days before the season; Schumacher +75000 on the main board"
+  ]
+ }
+}

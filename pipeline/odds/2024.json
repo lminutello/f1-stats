@@ -1,0 +1,52 @@
+{
+ "source": "BetMGM / sportsbook boards, Feb 2024 (via Yahoo, CBS, Motorsport Week, GPFans)",
+ "odds": {
+  "VER": "1/4",
+  "NOR": "13/2",
+  "HAM": "11/1",
+  "PIA": "20/1",
+  "LEC": "20/1",
+  "RUS": "25/1",
+  "PER": "25/1",
+  "ALO": "+4000",
+  "SAI": "+5000",
+  "ALB": "+25000",
+  "STR": "+50000",
+  "RIC": "+50000",
+  "GAS": "+75000"
+ },
+ "fav": {
+  "LEC-SAI": [
+   "LEC",
+   "Leclerc 20/1, Sainz +5000"
+  ],
+  "GAS-OCO": [
+   "GAS",
+   "no pre-season price found that separates them; better championship finish the year before (rookies last)"
+  ],
+  "HUL-MAG": [
+   "HUL",
+   "no pre-season price found that separates them; better championship finish the year before (rookies last)"
+  ],
+  "RIC-TSU": [
+   "RIC",
+   "Ricciardo +50000; Tsunoda longer"
+  ],
+  "LAW-TSU": [
+   "TSU",
+   "Lawson not on the pre-season grid; no pre-season price found that separates them; better championship finish the year before (rookies last)"
+  ],
+  "ALB-SAR": [
+   "ALB",
+   "Albon +25000; Sargeant longer"
+  ],
+  "ALB-COL": [
+   "ALB",
+   "Colapinto not on the pre-season grid"
+  ],
+  "BOT-ZHO": [
+   "BOT",
+   "no pre-season price found that separates them; better championship finish the year before (rookies last)"
+  ]
+ }
+}

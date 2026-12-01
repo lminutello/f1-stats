@@ -1,0 +1,33 @@
+{
+ "source": "Sky Bet opening board, 2 Jan 2026 (via Motorsport.com)",
+ "odds": {
+  "VER": "5/2",
+  "RUS": "11/4",
+  "NOR": "7/2",
+  "PIA": "6/1",
+  "ALO": "12/1",
+  "ANT": "12/1",
+  "LEC": "22/1",
+  "HAM": "33/1",
+  "SAI": "80/1",
+  "ALB": "100/1",
+  "STR": "100/1",
+  "GAS": "100/1",
+  "BOT": "100/1",
+  "BEA": "100/1",
+  "HAD": "100/1",
+  "HUL": "150/1",
+  "PER": "150/1",
+  "OCO": "200/1",
+  "LAW": "200/1",
+  "LIN": "200/1",
+  "BOR": "250/1",
+  "COL": "250/1"
+ },
+ "fav": {
+  "LAW-LIN": [
+   "LAW",
+   "both 200/1; Lawson kept on the left"
+  ]
+ }
+}

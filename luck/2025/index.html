@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>F1 Bad Luck Standings</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Titillium+Web:wght@400;600;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a sharp, dense TV-graphics standings board, no props
+   IDEA the F1 broadcast standings tower, turned sideways into a podium of bars that re-sort live
+   PICTURE eight team-coloured bars; ghost marks show the real total, hatched caps show points luck took
+   COLOUR white / F1 carbon #15151e grounds, ink, team colours as marks, F1 red only for the active tab
+   TYPE Titillium Web 900 for figures and titles, 400/600 for text
+   LAYOUT black title strip + tabs; full-width bar board; standings table beside the incident ledger, stacked on phones */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#15151e);--ink:light-dark(#15151e,#f3f3f5);--mute:light-dark(#5d5d6b,#a4a4b2);
+--line:light-dark(#e3e3ea,#2c2c3a);--panel:light-dark(#f5f5f8,#1d1d29);--strip:#15151e;--stripink:#ffffff;--red:#e10600;
+--MER:light-dark(#00a19c,#16b29b);--RBR:light-dark(#3671c6,#5b8ff0);--FER:light-dark(#d4002a,#ff3355);--MCL:light-dark(#f08c00,#dc8400);--WIL:light-dark(#0b8fc4,#2ea8dc)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Titillium Web",system-ui,sans-serif;overflow-x:clip}
+.band{padding-inline:max(4vw,16px)}
+.top{background:var(--strip);color:var(--stripink);padding-top:22px}
+.top .wrap,.wrap{max-width:1240px;margin:0 auto}
+h1{font-weight:900;font-size:clamp(28px,4.2vw,46px);line-height:1.05;letter-spacing:-.02em;margin:0 0 8px;text-wrap:balance}
+.lede{margin:0 0 18px;color:#c9c9d4;max-width:70ch;font-size:16px}
+.tabs{display:flex;gap:0 2px;overflow-x:auto;scrollbar-width:thin}
+@media(min-width:900px){.tabs{flex-wrap:wrap;overflow:visible}}
+.tab{flex:none;background:none;border:0;color:#b9b9c6;font:600 15px "Titillium Web",sans-serif;padding:12px 11px;min-height:44px;cursor:pointer;border-bottom:4px solid transparent}
+.tab:hover{color:#fff}
+.tab[aria-selected=true]{color:#fff;border-bottom-color:var(--red)}
+.tab:focus-visible,.chip:focus-visible,.bar:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.tab .sw{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px;vertical-align:1px}
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:14px 0 4px}
+.controls span{flex:none;color:var(--mute);font-size:14px;margin-right:4px}
+.chip{font:600 14px "Titillium Web",sans-serif;border:1px solid var(--line);background:var(--bg);color:var(--mute);border-radius:99px;padding:6px 12px;min-height:36px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.board{position:relative;height:clamp(320px,46vw,440px);margin:18px 0 8px;border-bottom:2px solid var(--ink)}
+.grid{position:absolute;left:0;right:0;border-top:1px solid var(--line);font-size:13px;color:var(--mute)}
+.grid b{position:absolute;right:0;top:-18px;font-weight:400}
+.bar{position:absolute;bottom:0;height:100%;transition:left .7s cubic-bezier(.4,.1,.2,1);cursor:default;outline:none}
+.col{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:min(72%,70px);transition:height .7s cubic-bezier(.4,.1,.2,1);border-radius:4px 4px 0 0;background:var(--c)}
+.bar.hatch .col{background:repeating-linear-gradient(45deg,var(--c) 0 6px,color-mix(in srgb,var(--c) 70%,var(--bg)) 6px 9px)}
+.gain{position:absolute;left:50%;transform:translateX(-50%);width:min(72%,70px);transition:all .7s cubic-bezier(.4,.1,.2,1);border-radius:4px 4px 0 0;background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--c) 45%,var(--bg)) 0 4px,var(--bg) 4px 7px);box-shadow:inset 0 0 0 2px var(--c)}
+.lost{position:absolute;left:50%;transform:translateX(-50%);width:min(72%,70px);border:2px dashed var(--mute);border-bottom:0;border-radius:4px 4px 0 0;transition:all .7s cubic-bezier(.4,.1,.2,1)}
+.val{position:absolute;left:0;right:0;text-align:center;font-weight:900;font-size:clamp(15px,2vw,20px);line-height:1.1;transition:bottom .7s cubic-bezier(.4,.1,.2,1);white-space:nowrap}
+.val small{display:block;font-weight:600;font-size:13px;color:var(--mute)}
+.name{position:absolute;top:100%;left:0;right:0;text-align:center;padding-top:8px;font-size:14px;line-height:1.2}
+.name b{display:block;font-weight:900;font-size:15px}
+.name i{font-style:normal;color:var(--mute);font-size:13px;white-space:nowrap}
+.bar.dim .col,.bar.dim .gain{opacity:.35}
+.bar.focus .name b{color:var(--ink);text-decoration:underline 3px var(--c);text-underline-offset:4px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--mute);margin:78px 0 0}
+.legend i{display:inline-block;width:18px;height:12px;vertical-align:-1px;margin-right:6px;border-radius:2px}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);padding:8px 10px;border-radius:6px;font-size:14px;line-height:1.35;z-index:5;width:max-content;max-width:240px;opacity:0;transition:opacity .15s}
+.lower{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,4vw,48px);padding-block:28px 48px}
+h2{font-weight:900;font-size:22px;margin:0 0 10px;line-height:1.15}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{text-align:left;font-weight:600;color:var(--mute);font-size:13px;border-bottom:2px solid var(--ink);padding:6px 6px}
+td{border-bottom:1px solid var(--line);padding:7px 6px;vertical-align:top}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.dot{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:7px;background:var(--c)}
+.inc{border-top:1px solid var(--line);padding:12px 0;display:grid;grid-template-columns:5.2em minmax(0,1fr) auto;gap:4px 14px}
+.inc .rd{font-weight:900;font-size:15px}
+.inc .rd small{display:block;font-weight:400;color:var(--mute);font-size:13px}
+.inc h3{margin:0;font-size:16px;font-weight:700;line-height:1.25}
+.inc p{margin:3px 0 0;font-size:15px;color:var(--mute)}
+.inc .pts{font-weight:900;font-size:20px;text-align:right;white-space:nowrap}
+.inc .pts small{display:block;font-weight:600;font-size:13px;color:var(--mute)}
+.tag{display:inline-block;font-size:13px;border:1px solid var(--line);border-radius:4px;padding:0 6px;margin:4px 6px 0 0;color:var(--mute)}
+.coll{font-size:14px;margin-top:4px}
+.coll span{white-space:nowrap;margin-right:10px}
+.off{opacity:.45}
+.scroll{overflow-x:auto}
+.mx td,.mx th{text-align:center;font-variant-numeric:tabular-nums;min-width:52px}
+.mx td:first-child,.mx th:first-child{text-align:left}
+.mx .self{font-weight:900;box-shadow:inset 0 0 0 2px var(--ink)}
+.note{color:var(--mute);font-size:14px;max-width:80ch}
+details{margin-top:24px;border-top:1px solid var(--line);padding-top:12px}
+summary{cursor:pointer;font-weight:700}
+[hidden]{display:none!important}
+@media(max-width:820px){.lower{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.controls{flex-wrap:nowrap;overflow-x:auto;padding-bottom:8px}.chip{flex:none}.grid b{display:none}.name i{display:block;font-size:12px}.name br{display:none}.name span.full{display:none}.val small{font-size:12px}.inc{grid-template-columns:4em minmax(0,1fr) auto;gap:2px 10px}table{font-size:14px}th,td{padding:6px 4px}.legend{margin-top:72px}}
+@media(prefers-reduced-motion:reduce){.bar,.col,.gain,.lost,.val{transition:none}}
+</style>
+</head>
+<body>
+<link rel="stylesheet" href="../../assets/nav.css">
+<div id="sitenav"></div>
+<script>window.SITE_PAGE = { section: "luck", year: 2025 };</script>
+<script src="../../assets/nav.js"></script>
+<header class="band top">
+  <div class="wrap">
+    <h1 id="title">The standings if luck were fair</h1>
+    <p class="lede" id="lede"></p>
+    <nav class="tabs" role="tablist" id="tabs" aria-label="Views"></nav>
+  </div>
+</header>
+<main class="band">
+  <div class="wrap">
+    <div class="controls" id="controls"><span>Counting:</span></div>
+    <section id="chartsec">
+      <div class="board" id="board" aria-describedby="title"></div>
+      <div class="legend" id="legend"></div>
+    </section>
+    <section id="mxsec" hidden></section>
+    <div class="lower">
+      <section id="left"></section>
+      <section id="right"></section>
+    </div>
+    <details>
+      <summary>How the recount works</summary>
+      <p class="note" id="method">Each incident puts the driver back where he was running (or would clearly have finished) and slots him in directly ahead of whoever actually finished there. Everyone from that spot down moves back one place and is re-scored with 25-18-15-12-10-8-6-4-2-1 (sprint 8 to 1). That's why one driver's luck costs others points. When several incidents hit the same race, all the restored drivers are slotted in together, so the knock-on effects stack. Only bad luck is removed. Good luck stays (<span id="goodluck"></span>), and so do driver errors and penalties drivers earned. Counterfactual positions are judgement calls from race reports checked against several outlets; each one is marked high, medium or low confidence. The actual totals reproduce the official standings exactly. <span id="remaining"></span></p>
+    </details>
+  </div>
+</main>
+<div class="tip" id="tip" role="status"></div>
+<script>
+// 2025 F1 season, complete (24 rounds, 6 sprints). Positions for the top-8 drivers.
+// Official classification (DSQs and post-race penalties applied); cross-checked: every total matches the final standings.
+// null = DNF/DNS/DSQ/unclassified, "ABS" = did not take part.
+const SEASON = { year: 2025, after: "Abu Dhabi", done: 24, total: 24, final: true,
+  goodLuck: "Verstappen's Qatar win after McLaren didn't pit, for example", remaining: "" };
+const DRIVERS = [
+  { code: "NOR", name: "Lando Norris", team: "McLaren", color: "#FF8000" },
+  { code: "VER", name: "Max Verstappen", team: "Red Bull", color: "#3671C6" },
+  { code: "PIA", name: "Oscar Piastri", team: "McLaren", color: "#FFB36B" },
+  { code: "RUS", name: "George Russell", team: "Mercedes", color: "#00A19C" },
+  { code: "LEC", name: "Charles Leclerc", team: "Ferrari", color: "#E8002D" },
+  { code: "HAM", name: "Lewis Hamilton", team: "Ferrari", color: "#F2A0A0" },
+  { code: "ANT", name: "Kimi Antonelli", team: "Mercedes", color: "#27F4D2" },
+  { code: "ALB", name: "Alex Albon", team: "Williams", color: "#64C4FF" },
+];
+
+const OFFICIAL = { NOR: 423, VER: 421, PIA: 410, RUS: 319, LEC: 242, HAM: 156, ANT: 150, ALB: 73 };
+
+const RACE_PTS = [25, 18, 15, 12, 10, 8, 6, 4, 2, 1];
+const SPRINT_PTS = [8, 7, 6, 5, 4, 3, 2, 1];
+
+// Order of keys: NOR VER PIA RUS LEC HAM ANT ALB
+const ROUNDS = [
+  { id: "AUS", name: "Australia",     race: [1, 2, 9, 3, 8, 10, 4, 5] },
+  { id: "CHN", name: "China",         race: [2, 4, 1, 3, null, null, 6, 7],      sprint: [8, 3, 2, 4, 5, 1, 7, 11] },
+  { id: "JPN", name: "Japan",         race: [2, 1, 3, 5, 4, 7, 6, 9] },
+  { id: "BHR", name: "Bahrain",       race: [3, 6, 1, 2, 4, 5, 11, 12] },
+  { id: "SAU", name: "Saudi Arabia",  race: [4, 2, 1, 5, 3, 7, 6, 9] },
+  { id: "MIA", name: "Miami",         race: [2, 4, 1, 3, 7, 8, 6, 5],            sprint: [1, 17, 2, 4, null, 3, 7, 9] },
+  { id: "EMI", name: "Emilia Romagna", race: [2, 1, 3, 7, 6, 4, null, 5] },
+  { id: "MON", name: "Monaco",        race: [1, 4, 3, 11, 2, 5, 18, 9] },
+  { id: "ESP", name: "Spain",         race: [2, 10, 1, 4, 3, 6, null, null] },
+  { id: "CAN", name: "Canada",        race: [18, 2, 4, 1, 5, 6, 3, null] },
+  { id: "AUT", name: "Austria",       race: [1, null, 2, 5, 3, 4, null, null] },
+  { id: "GBR", name: "Britain",       race: [1, 5, 2, 10, 14, 4, null, 8] },
+  { id: "BEL", name: "Belgium",       race: [2, 4, 1, 5, 3, 7, 16, 6],           sprint: [3, 1, 2, 12, 4, 15, 17, 16] },
+  { id: "HUN", name: "Hungary",       race: [1, 9, 2, 3, 4, 12, 10, 15] },
+  { id: "NED", name: "Netherlands",   race: [18, 2, 1, 4, null, null, 16, 5] },
+  { id: "ITA", name: "Italy",         race: [2, 1, 3, 5, 4, 6, 9, 7] },
+  { id: "AZE", name: "Azerbaijan",    race: [7, 1, null, 2, 9, 8, 4, 13] },
+  { id: "SGP", name: "Singapore",     race: [3, 2, 4, 1, 6, 8, 5, 14] },
+  { id: "USA", name: "United States", race: [2, 1, 5, 6, 3, 4, 13, 14],         sprint: [null, 1, null, 2, 5, 4, 8, 6] },
+  { id: "MEX", name: "Mexico City",   race: [1, 3, 5, 7, 2, 8, 6, 12] },
+  { id: "BRA", name: "São Paulo",     race: [1, 3, 5, 4, null, null, 2, 11],     sprint: [1, 4, null, 3, 5, 7, 2, 17] },
+  { id: "LVG", name: "Las Vegas",     race: [null, 1, null, 2, 4, 8, 3, null] },
+  { id: "QAT", name: "Qatar",         race: [4, 1, 2, 6, 8, 12, 5, 11],          sprint: [3, 4, 1, 2, 13, 17, 6, 10] },
+  { id: "ABU", name: "Abu Dhabi",     race: [3, 1, 2, 5, 4, 8, 15, 16] },
+];
+
+const CATEGORIES = {
+  mech:   { label: "Mechanical failure / DNS", on: true },
+  hit:    { label: "Taken out or damaged by another driver", on: true },
+  team:   { label: "Strategy / pit-wall / car-legality blunder", on: true },
+  sc:     { label: "Safety car / VSC timing", on: true },
+  track:  { label: "Debris / track surface / animals", on: true },
+  injury: { label: "Injury (missed races)", on: true },
+  grid:   { label: "Reliability grid penalties (speculative)", on: false },
+};
+
+// anchor = the ACTUAL finishing position the driver would have taken; he is inserted
+// directly ahead of whoever actually finished there. order breaks ties when two drivers share an anchor.
+const INCIDENTS = [
+  // ---------------- Norris
+  { d: "NOR", r: "NED", s: "R", anchor: 2, cat: "mech", conf: "high",
+    title: "Oil leak while 2nd", note: "Running a close 2nd behind Piastri with eight laps left when a minor part failed, the oil leak tripped the engine shutdown and he parked at Turn 9. McLaren took the blame. Restored to 2nd." },
+  { d: "NOR", r: "LVG", s: "R", anchor: 2, order: 1, cat: "team", conf: "high",
+    title: "Disqualified from 2nd for plank wear", note: "Crossed the line 2nd, then both McLarens were disqualified for excessive skid-block wear: a set-up call by the team. Restored to 2nd." },
+  { d: "NOR", r: "QAT", s: "R", anchor: 1, order: 2, cat: "team", conf: "low",
+    title: "McLaren didn't pit under the lap-7 safety car", note: "Every other car pitted under the early safety car; McLaren kept both cars out and Zak Brown called it a huge mistake. Norris said it cost him 2nd, though running 3rd he risked being stacked behind Piastri either way. Restored to 2nd, behind Piastri." },
+  { d: "NOR", r: "USA", s: "S", anchor: 2, cat: "hit", conf: "med",
+    title: "Taken out at the sprint start", note: "Collected in the first-corner crash that began when Piastri was squeezed between Hulkenberg and Alonso. Restored to 2nd." },
+  // ---------------- Piastri
+  { d: "PIA", r: "QAT", s: "R", anchor: 1, order: 1, cat: "team", conf: "high",
+    title: "Lost the win to McLaren's safety-car call", note: "Leading from pole when McLaren left him out under the lap-7 safety car while Verstappen and everyone else pitted. Brown: \"we gave his win away\". Restored to 1st." },
+  { d: "PIA", r: "LVG", s: "R", anchor: 3, cat: "team", conf: "high",
+    title: "Disqualified from 4th for plank wear", note: "Same set-up problem as Norris: 4th on the road, disqualified for excessive plank wear. Restored to 4th (behind Russell)." },
+  { d: "PIA", r: "SGP", s: "R", anchor: 3, cat: "hit", conf: "med",
+    title: "Pushed wide by Norris on lap 1", note: "Norris made contact while passing on the opening lap; McLaren judged Norris at fault but didn't swap them. Restored to 3rd." },
+  { d: "PIA", r: "HUN", s: "R", anchor: 1, cat: "team", conf: "low",
+    title: "Team gave Norris the winning strategy", note: "McLaren switched Norris to the one-stop that won the race and left Piastri on two stops; he finished 0.7s behind. Restored to 1st (low confidence: the call was a team choice, not a failure)." },
+  { d: "PIA", r: "ITA", s: "R", anchor: 2, cat: "team", conf: "low",
+    title: "Told to hand 2nd back to Norris", note: "A slow Norris pit stop let Piastri through; McLaren ordered him to give the place back. Restored to 2nd." },
+  // ---------------- Verstappen
+  { d: "VER", r: "MIA", s: "S", anchor: 4, cat: "team", conf: "high",
+    title: "Unsafe release penalty in the sprint", note: "Red Bull released him into Antonelli's path in the pit lane; the 10s penalty dropped him from 4th on the road to 17th. Restored to 4th." },
+  { d: "VER", r: "AUT", s: "R", anchor: 6, cat: "hit", conf: "med",
+    title: "Taken out by Antonelli on lap 1", note: "Antonelli locked up into Turn 3 and hit him; the stewards put Antonelli fully at fault. He'd started 7th and just passed Lawson. Restored to 6th (ahead of Lawson)." },
+  { d: "VER", r: "BHR", s: "R", anchor: 5, cat: "team", conf: "low",
+    title: "Pit-light failure and a stuck wheel", note: "A wiring fault in Red Bull's pit gantry held him at the first stop and the front-right stuck at the second, dropping him to 20th. Recovered to 6th; said a couple more places were there. Restored to 5th." },
+  // ---------------- Russell
+  { d: "RUS", r: "GBR", s: "R", anchor: 4, cat: "team", conf: "low",
+    title: "Mercedes' slick-tyre gamble after the formation lap", note: "Pitted for slicks at the start just before a long VSC; finished 10th. He said the calls cost a likely 4th, though he also called it a 50/50 he agreed with. Restored to 4th." },
+  // ---------------- Leclerc
+  { d: "LEC", r: "CHN", s: "R", anchor: 5, order: 1, cat: "team", conf: "high",
+    title: "Disqualified from 5th: car underweight", note: "Finished 5th; the car was found underweight after the race. Restored to 5th." },
+  { d: "LEC", r: "HUN", s: "R", anchor: 2, cat: "mech", conf: "med",
+    title: "Chassis problem from pole", note: "Led from pole, then a chassis problem from lap 40 cost about 2s a lap and he fell to 4th. Ferrari said he had the pace to cover Piastri. Restored to 2nd." },
+  { d: "LEC", r: "NED", s: "R", anchor: 4, cat: "hit", conf: "med",
+    title: "Spun into the wall by Antonelli", note: "Had passed Russell for 5th; Antonelli's dive at the banked Turn 3 (10s penalty) put him out on lap 53, before Norris's later retirement. Restored to 4th (ahead of Russell)." },
+  { d: "LEC", r: "BRA", s: "R", anchor: 4, cat: "hit", conf: "med",
+    title: "Hit by Antonelli after Piastri's lunge", note: "Running 3rd at the lap-6 restart when Piastri dived inside Antonelli (10s penalty) and Antonelli was pushed into him, breaking the front-left suspension. Restored to 4th." },
+  { d: "LEC", r: "AUS", s: "R", anchor: 6, cat: "team", conf: "low",
+    title: "Left out on slicks when the rain returned", note: "Running 5th when it rained again; Ferrari kept both cars out a lap longer than everyone and Vasseur admitted the wrong call. He also spun on the slicks. Restored to 6th." },
+  // ---------------- Hamilton
+  { d: "HAM", r: "CHN", s: "R", anchor: 5, order: 2, cat: "team", conf: "high",
+    title: "Disqualified from 6th: plank wear", note: "Finished 6th, disqualified for excessive skid-block wear. Restored to 6th." },
+  { d: "HAM", r: "SGP", s: "R", anchor: 6, cat: "mech", conf: "med",
+    title: "Front-left brake failure in the last three laps", note: "Lost 35s in two laps, handed 6th to Leclerc and then took a 5s track-limits penalty while nursing the car home. Restored to 6th." },
+  { d: "HAM", r: "AUS", s: "R", anchor: 7, cat: "team", conf: "low",
+    title: "Left out on slicks when the rain returned", note: "Running 8th; the same Ferrari call as Leclerc dropped him to 10th. Restored to 7th." },
+  { d: "HAM", r: "CAN", s: "R", anchor: 5, cat: "track", conf: "low",
+    title: "Hit a groundhog", note: "Struck a groundhog early in the race and ran with floor damage. Restored to 5th (low confidence: the pace cost is hard to measure)." },
+  // ---------------- Antonelli
+  { d: "ANT", r: "ESP", s: "R", anchor: 7, cat: "mech", conf: "med",
+    title: "Power unit failure", note: "On course for 7th when the engine failed. Restored to 7th." },
+  { d: "ANT", r: "EMI", s: "R", anchor: 9, cat: "mech", conf: "low",
+    title: "Throttle failure at his home race", note: "Lost throttle control on lap 45 while recovering into the points. Restored to 9th." },
+  { d: "ANT", r: "GBR", s: "R", anchor: 10, cat: "hit", conf: "low",
+    title: "Hit by Hadjar", note: "Taken out by Hadjar's crash in the wet; Mercedes were struggling for pace. Restored to 10th." },
+  // ---------------- Albon
+  { d: "ALB", r: "CAN", s: "R", anchor: 10, cat: "mech", conf: "low",
+    title: "Power unit failure", note: "Retired on lap 11 after a poor start had dropped him just outside the points. Restored to 10th." },
+  { d: "ALB", r: "AUT", s: "R", anchor: 10, cat: "mech", conf: "low",
+    title: "Car problem, third DNF in a row", note: "Retired on lap 16 while in the fight for points from 12th on the grid; Williams said it looked like the Canada issue. Restored to 10th." },
+];
+
+const EXCLUDED = [
+  { d: "PIA", r: "AUS", why: "Slid off on the wet grass in the closing laps on slicks: his own error." },
+  { d: "PIA", r: "GBR", why: "10s penalty for braking erratically behind the safety car cost him the win. Penalties stay." },
+  { d: "PIA", r: "AZE", why: "Jump start and lap-1 crash." },
+  { d: "PIA", r: "USA", why: "Sprint: his first-corner crash (The Race rates it his error)." },
+  { d: "PIA", r: "BRA", why: "Sprint crash in the wet, and a 10s penalty in the race for the Antonelli/Leclerc collision." },
+  { d: "NOR", r: "CAN", why: "Drove into the back of Piastri late in the race." },
+  { d: "NOR", r: "SAU", why: "Crashed in qualifying and started 10th." },
+  { d: "VER", r: "ESP", why: "Red Bull's late hard-tyre call left him exposed, but the 10s penalty for driving into Russell was his own doing and it's what cost the points." },
+  { d: "VER", r: "GBR", why: "Spun at the wet safety-car restart." },
+  { d: "VER", r: "SAU", why: "5s penalty for cutting Turn 1 at the start. Penalties stay." },
+  { d: "LEC", r: "MIA", why: "Sprint: crashed on the way to the grid in the wet and didn't start." },
+  { d: "HAM", r: "BRA", why: "Ran into the back of Colapinto on lap 1 (penalised) and retired with the damage." },
+  { d: "HAM", r: "NED", why: "Crashed out on his own in the wet." },
+  { d: "ANT", r: "AUT", why: "Took Verstappen out on lap 1." },
+  { d: "ANT", r: "NED", why: "Caused the collision with Leclerc and was penalised." },
+  { d: "RUS", r: "MON", why: "Drive-through for cutting the chicane." },
+  { d: "ALB", r: "LVG", why: "Hit the back of Hamilton (5s penalty) and later retired." },
+];
+
+// Recompute engine. For each session, build the actual finishing order as a list of
+// slots (tracked drivers by code, everyone else as an anonymous placeholder), apply
+// the active incidents (remove the driver, optionally remove a substitute, insert the
+// driver directly ahead of whoever actually finished at `anchor`), then score.
+function buildSession(round, kind) {
+  const arr = kind === "S" ? round.sprint : round.race;
+  if (!arr) return null;
+  const codes = DRIVERS.map(d => d.code);
+  const byPos = {};
+  const dnf = [];
+  const absent = new Set();
+  arr.forEach((p, i) => {
+    if (p === "ABS") absent.add(codes[i]);
+    else if (p === null) dnf.push(codes[i]);
+    else byPos[p] = codes[i];
+  });
+  const maxPos = Math.max(22, ...Object.keys(byPos).map(Number));
+  const list = [];
+  for (let p = 1; p <= maxPos; p++) {
+    list.push({ id: byPos[p] || ("x" + p), orig: p, tracked: !!byPos[p] });
+  }
+  dnf.forEach(c => list.push({ id: c, orig: 99, tracked: true, dnf: true }));
+  return { list, absent };
+}
+
+function scoreSession(list, kind) {
+  const table = kind === "S" ? SPRINT_PTS : RACE_PTS;
+  const out = {};
+  list.forEach((el, idx) => {
+    if (!el.tracked) return;
+    out[el.id] = { pos: el.dnf ? null : idx + 1, pts: el.dnf ? 0 : (table[idx] || 0) };
+  });
+  return out;
+}
+
+function applyIncidents(session, incsIn) {
+  // one driver can have several incidents in a session (e.g. grid penalty + VSC): keep the best restore
+  const best = {};
+  incsIn.forEach(i => { if (!best[i.d] || i.anchor < best[i.d].anchor) best[i.d] = i; });
+  const incs = Object.values(best);
+  let list = session.list.map(e => ({ ...e }));
+  // remove moved drivers + substitutes
+  const moved = incs.map(i => i.d);
+  const removeOrig = new Set(incs.filter(i => i.remove).map(i => i.remove));
+  list = list.filter(e => !moved.includes(e.id) && !removeOrig.has(e.orig));
+  // insert, grouped by anchor, sorted by order
+  const sorted = [...incs].sort((a, b) => (a.anchor - b.anchor) || ((a.order || 1) - (b.order || 1)));
+  const byAnchor = {};
+  sorted.forEach(i => { (byAnchor[i.anchor] = byAnchor[i.anchor] || []).push(i); });
+  Object.keys(byAnchor).forEach(k => {
+    const group = byAnchor[k];
+    let idx = list.findIndex(e => e.orig === Number(k) && !moved.includes(e.id));
+    if (idx < 0) {
+      // anchor was removed (substitute): use the next surviving original position
+      idx = list.findIndex(e => e.orig > Number(k) && e.orig !== 99);
+      if (idx < 0) idx = list.findIndex(e => e.dnf);
+      if (idx < 0) idx = list.length;
+    }
+    const els = group.map(i => ({ id: i.d, orig: -1, tracked: true }));
+    list.splice(idx, 0, ...els);
+  });
+  return list;
+}
+
+// Returns { totals: {code: pts}, rounds: [{id, R:{code:{pos,pts}}, S:...}] }
+function compute(activeIncidents) {
+  const totals = {};
+  DRIVERS.forEach(d => totals[d.code] = 0);
+  const rounds = [];
+  ROUNDS.forEach(round => {
+    const rr = { id: round.id, name: round.name };
+    ["R", "S"].forEach(kind => {
+      const sess = buildSession(round, kind);
+      if (!sess) return;
+      const incs = activeIncidents.filter(i => i.r === round.id && i.s === kind);
+      const list = incs.length ? applyIncidents(sess, incs) : sess.list;
+      const sc = scoreSession(list, kind);
+      rr[kind] = sc;
+      Object.entries(sc).forEach(([c, v]) => totals[c] += v.pts);
+    });
+    rounds.push(rr);
+  });
+  return { totals, rounds };
+}
+
+if (typeof module !== "undefined") module.exports = { compute };
+
+</script>
+<script>
+{
+const TEAMC = { Mercedes: "MER", "Red Bull": "RBR", Ferrari: "FER", McLaren: "MCL", Williams: "WIL" };
+const HATCH = new Set(DRIVERS.filter((d, i) => DRIVERS.findIndex(x => x.team === d.team) < i).map(d => d.code));   // second driver of each team
+const D = Object.fromEntries(DRIVERS.map(d => [d.code, d]));
+const RNAME = Object.fromEntries(ROUNDS.map(r => [r.id, r.name]));
+const cvar = c => `var(--${TEAMC[D[c].team]})`;
+const last = n => D[n].name.split(" ").slice(-1)[0];
+const esc = s => String(s).replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+const sgn = n => (n > 0 ? "+" : n < 0 ? "−" : "±") + Math.abs(n);
+const ord = n => n == null ? "DNF" : "P" + n;
+const cats = Object.fromEntries(Object.entries(CATEGORIES).map(([k, v]) => [k, v.on]));
+const confs = { high: true, med: true, low: true };
+const CONFL = { high: "High-confidence calls", med: "Medium", low: "Low (speculative)" };
+const ACTUAL = compute([]);
+const MAXS = 480;
+
+const TABS = [
+  { id: "actual", label: "Current standings" },
+  { id: "equalized", label: "All luck equalized" },
+  ...DRIVERS.map(d => ({ id: d.code.toLowerCase(), label: last(d.code), code: d.code })),
+  { id: "matrix", label: "Who cost whom" },
+  { id: "log", label: "Incident log" },
+];
+let current = "equalized";
+
+const rankOf = totals => {
+  const arr = DRIVERS.map(d => d.code).sort((a, b) => (totals[b] - totals[a]) || (ACTUAL.totals[b] - ACTUAL.totals[a]));
+  return Object.fromEntries(arr.map((c, i) => [c, i]));
+};
+const active = () => INCIDENTS.filter(i => cats[i.cat] && confs[i.conf]);
+const scenario = tab => {
+  if (tab === "actual") return { res: ACTUAL, incs: [] };
+  if (tab === "equalized" || tab === "matrix" || tab === "log") { const incs = active(); return { res: compute(incs), incs }; }
+  const code = tab.toUpperCase(); const incs = active().filter(i => i.d === code); return { res: compute(incs), incs, code };
+};
+const marginal = inc => {
+  const r = compute([inc]); const out = {};
+  DRIVERS.forEach(d => out[d.code] = r.totals[d.code] - ACTUAL.totals[d.code]);
+  return out;
+};
+const posIn = (res, code, inc) => { const rr = res.rounds.find(r => r.id === inc.r); return rr && rr[inc.s] && rr[inc.s][code] ? rr[inc.s][code].pos : null; };
+const actualPos = inc => { const rnd = ROUNDS.find(r => r.id === inc.r); const arr = inc.s === "S" ? rnd.sprint : rnd.race; const v = arr[DRIVERS.findIndex(d => d.code === inc.d)]; return v === "ABS" ? "absent" : ord(v); };
+
+// ---------- tabs + controls
+document.title = `F1 ${SEASON.year} Bad Luck Standings`;
+document.getElementById("goodluck").textContent = SEASON.goodLuck;
+document.getElementById("remaining").textContent = SEASON.remaining;
+const tabsEl = document.getElementById("tabs");
+tabsEl.innerHTML = TABS.map(t => `<button class="tab" role="tab" id="t-${t.id}" aria-selected="false" data-id="${t.id}">${t.code ? `<span class="sw" style="background:${cvar(t.code)}"></span>` : ""}${esc(t.label)}</button>`).join("");
+tabsEl.addEventListener("click", e => { const b = e.target.closest(".tab"); if (b) go(b.dataset.id); });
+tabsEl.addEventListener("keydown", e => {
+  if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+  const i = TABS.findIndex(t => t.id === current); const n = TABS[(i + (e.key === "ArrowRight" ? 1 : TABS.length - 1)) % TABS.length];
+  go(n.id); document.getElementById("t-" + n.id).focus();
+});
+const ctl = document.getElementById("controls");
+ctl.insertAdjacentHTML("beforeend", Object.entries(CATEGORIES).map(([k, v]) => `<button class="chip" id="c-${k}" data-k="${k}" aria-pressed="${v.on}">${esc(v.label)}</button>`).join(""));
+ctl.insertAdjacentHTML("beforeend", `<span style="margin-left:8px">Confidence:</span>` + Object.keys(confs).map(k => `<button class="chip" id="f-${k}" data-f="${k}" aria-pressed="true">${CONFL[k]}</button>`).join(""));
+ctl.addEventListener("click", e => { const b = e.target.closest(".chip"); if (!b) return;
+  if (b.dataset.f) { confs[b.dataset.f] = !confs[b.dataset.f]; b.setAttribute("aria-pressed", confs[b.dataset.f]); }
+  else { cats[b.dataset.k] = !cats[b.dataset.k]; b.setAttribute("aria-pressed", cats[b.dataset.k]); }
+  render(); });
+
+// ---------- board (built once, then animated)
+const board = document.getElementById("board");
+board.innerHTML = [100, 200, 300, 400].map(v => `<div class="grid" style="bottom:${v / MAXS * 100}%"><b>${v}</b></div>`).join("") +
+  DRIVERS.map(d => `<div class="bar${HATCH.has(d.code) ? " hatch" : ""}" id="b-${d.code}" tabindex="0" style="--c:${cvar(d.code)};width:12.5%">
+    <div class="lost"></div><div class="col"></div><div class="gain"></div>
+    <div class="val"></div><div class="name"><b>${d.code}</b><span class="full">${esc(last(d.code))}</span><br><i></i></div></div>`).join("");
+document.getElementById("legend").innerHTML =
+  `<span><i style="background:var(--ink)"></i>Points actually scored</span>` +
+  `<span><i style="background:repeating-linear-gradient(135deg,var(--mute) 0 3px,var(--bg) 3px 6px);box-shadow:inset 0 0 0 2px var(--ink)"></i>Points bad luck took</span>` +
+  `<span><i style="border:2px dashed var(--mute)"></i>Points lost to someone else's luck being restored</span>` +
+  `<span>Hatched bar = second driver in the team</span>`;
+
+const tip = document.getElementById("tip");
+let lastRes = ACTUAL;
+const showTip = (code, el) => {
+  const a = ACTUAL.totals[code], s = lastRes.totals[code], ra = rankOf(ACTUAL.totals)[code] + 1, rs = rankOf(lastRes.totals)[code] + 1;
+  tip.innerHTML = `<b>${esc(D[code].name)}</b><br>Actual: ${a} pts, P${ra}` + (current === "actual" ? "" : `<br>This view: ${s} pts, P${rs} (${sgn(s - a)})`);
+  const br = el.getBoundingClientRect();
+  tip.style.left = Math.max(8, Math.min(window.scrollX + br.left + br.width / 2 - 110, window.scrollX + document.documentElement.clientWidth - 248)) + "px";
+  tip.style.top = (window.scrollY + br.top + 10) + "px"; tip.style.opacity = 1;
+};
+DRIVERS.forEach(d => {
+  const el = document.getElementById("b-" + d.code);
+  el.addEventListener("mouseenter", () => showTip(d.code, el)); el.addEventListener("focus", () => showTip(d.code, el));
+  el.addEventListener("mouseleave", () => tip.style.opacity = 0); el.addEventListener("blur", () => tip.style.opacity = 0);
+});
+
+const drawBoard = (res, focus) => {
+  lastRes = res;
+  const rk = rankOf(res.totals), rka = rankOf(ACTUAL.totals);
+  DRIVERS.forEach(d => {
+    const c = d.code, el = document.getElementById("b-" + c), a = ACTUAL.totals[c], s = res.totals[c];
+    const base = Math.min(a, s), h = v => (v / MAXS * 100) + "%";
+    el.style.left = (rk[c] * 12.5) + "%";
+    el.querySelector(".col").style.height = h(base);
+    const g = el.querySelector(".gain"); g.style.bottom = h(base); g.style.height = s > a ? h(s - a) : "0%"; g.style.opacity = s > a ? 1 : 0;
+    const l = el.querySelector(".lost"); l.style.bottom = h(base); l.style.height = a > s ? h(a - s) : "0%"; l.style.opacity = a > s ? 1 : 0;
+    const v = el.querySelector(".val"); v.style.bottom = `calc(${h(Math.max(a, s))} + 6px)`;
+    v.innerHTML = `${s}` + (s !== a ? `<small>${sgn(s - a)}</small>` : "");
+    const mv = rka[c] - rk[c];
+    el.querySelector(".name i").textContent = `P${rk[c] + 1}` + (mv > 0 ? ` ▲${mv}` : mv < 0 ? ` ▼${-mv}` : "");
+    el.classList.toggle("dim", !!focus && focus !== c && s === a);
+    el.classList.toggle("focus", focus === c);
+    el.setAttribute("aria-label", `${d.name}: ${s} points, P${rk[c] + 1}` + (s !== a ? `, ${sgn(s - a)} versus actual ${a}` : ""));
+  });
+};
+
+// ---------- lower panels
+const standingsTable = (res, focus) => {
+  const rk = rankOf(res.totals), rka = rankOf(ACTUAL.totals);
+  const rows = DRIVERS.map(d => d.code).sort((a, b) => rk[a] - rk[b]);
+  const same = res === ACTUAL;
+  return `<h2>${same ? (SEASON.final ? "Final standings" : "Standings after " + SEASON.after) : "Recounted standings"}</h2><div class="scroll"><table><thead><tr><th class="n">Pos</th><th>Driver</th><th class="n">Actual</th>${same ? "" : `<th class="n">Recount</th><th class="n">Δ</th>`}<th class="n">Gap</th></tr></thead><tbody>` +
+    rows.map((c, i) => { const a = ACTUAL.totals[c], s = res.totals[c], mv = rka[c] - rk[c], lead = res.totals[rows[0]];
+      return `<tr${focus === c ? ' style="font-weight:700"' : ""}><td class="n">${i + 1}${mv ? `<small> ${mv > 0 ? "▲" : "▼"}${Math.abs(mv)}</small>` : ""}</td><td><span class="dot" style="--c:${cvar(c)}"></span>${esc(D[c].name)}</td><td class="n">${a}</td>${same ? "" : `<td class="n"><b>${s}</b></td><td class="n">${s === a ? "–" : sgn(s - a)}</td>`}<td class="n">${i ? "−" + (lead - s) : "–"}</td></tr>`; }).join("") + `</tbody></table></div>`;
+};
+const incCard = (inc, res) => {
+  const m = marginal(inc), own = m[inc.d], on = cats[inc.cat] && confs[inc.conf];
+  const coll = DRIVERS.filter(d => d.code !== inc.d && m[d.code] !== 0).map(d => `<span><span class="dot" style="--c:${cvar(d.code)}"></span>${d.code} ${sgn(m[d.code])}</span>`).join("");
+  const now = res ? posIn(res, inc.d, inc) : null;
+  return `<div class="inc${on ? "" : " off"}"><div class="rd">${inc.r}<small>${inc.s === "S" ? "Sprint" : esc(RNAME[inc.r])}</small></div>
+    <div><h3><span class="dot" style="--c:${cvar(inc.d)}"></span>${esc(inc.title)}</h3><p>${esc(inc.note)}</p>
+    <span class="tag">${actualPos(inc)} → P${now || "?"}</span><span class="tag">${esc(CATEGORIES[inc.cat].label)}</span><span class="tag">${inc.conf} confidence</span>${on ? "" : `<span class="tag">not counted (filter off)</span>`}
+    ${coll ? `<div class="coll">Knock-on: ${coll}</div>` : ""}</div>
+    <div class="pts">${sgn(own)}<small>pts</small></div></div>`;
+};
+const ledger = res => {
+  // own luck = solo gain; others' luck = collateral in equalized view
+  const rows = DRIVERS.map(d => {
+    const solo = compute(active().filter(i => i.d === d.code)).totals[d.code] - ACTUAL.totals[d.code];
+    const net = res.totals[d.code] - ACTUAL.totals[d.code];
+    return { c: d.code, solo, coll: net - solo, net, n: active().filter(i => i.d === d.code).length };
+  }).sort((a, b) => b.solo - a.solo);
+  return `<h2>Bad-luck ledger</h2><p class="note">Own: points his own misfortune cost him. Others': points he'd lose once everyone else's luck is restored too.</p><div class="scroll"><table><thead><tr><th>Driver</th><th class="n">Incidents</th><th class="n">Own</th><th class="n">Others'</th><th class="n">Net</th></tr></thead><tbody>` +
+    rows.map(r => `<tr><td><span class="dot" style="--c:${cvar(r.c)}"></span>${esc(D[r.c].name)}</td><td class="n">${r.n}</td><td class="n">${sgn(r.solo)}</td><td class="n">${r.coll ? sgn(r.coll) : "–"}</td><td class="n"><b>${sgn(r.net)}</b></td></tr>`).join("") + `</tbody></table></div>`;
+};
+const matrix = () => {
+  const codes = DRIVERS.map(d => d.code);
+  const m = codes.map(x => { const r = compute(active().filter(i => i.d === x)); return codes.map(y => r.totals[y] - ACTUAL.totals[y]); });
+  const maxNeg = Math.max(1, ...m.flat().filter(v => v < 0).map(v => -v));
+  return `<h2 style="margin-top:18px">Restoring one driver's luck: what it does to everyone</h2><p class="note">Read across a row: that driver's incidents undone, everyone else unchanged except for the positions they get pushed down. The diagonal is the driver's own gain; red cells are points other drivers lose as a result.</p>
+  <div class="scroll"><table class="mx"><thead><tr><th>Luck restored for ↓ / effect on →</th>${codes.map(c => `<th><span class="dot" style="--c:${cvar(c)}"></span>${c}</th>`).join("")}</tr></thead><tbody>` +
+  codes.map((x, i) => `<tr><td><span class="dot" style="--c:${cvar(x)}"></span>${esc(last(x))}</td>${m[i].map((v, j) => i === j ? `<td class="self">${sgn(v)}</td>` :
+    `<td style="background:${v < 0 ? `color-mix(in srgb,#d4002a ${Math.round(12 + 50 * (-v / maxNeg))}%,var(--bg))` : "transparent"}">${v ? sgn(v) : "·"}</td>`).join("")}</tr>`).join("") +
+  `</tbody><tfoot><tr><td><b>Total taken by others</b></td>${codes.map((c, j) => `<td><b>${sgn(m.reduce((s, row, i) => s + (i === j ? 0 : row[j]), 0))}</b></td>`).join("")}</tr></tfoot></table></div>`;
+};
+
+// ---------- header: text for any tab, plus a height lock so switching tabs never moves the page
+const headFor = id => {
+  const { res, incs, code } = scenario(id), rk = rankOf(res.totals), rka = rankOf(ACTUAL.totals);
+  if (id === "actual") return [`F1 ${SEASON.year} ${SEASON.final ? "final standings" : "standings after " + SEASON.after}`, `Real points, top eight drivers, ${SEASON.final ? "all " + SEASON.total + " rounds" : SEASON.done + " of " + SEASON.total + " rounds done"}. Pick a tab to see what bad luck and botched strategy cost each of them.`];
+  if (id === "equalized") {
+    const gains = DRIVERS.map(d => [d.code, res.totals[d.code] - ACTUAL.totals[d.code]]).sort((a, b) => b[1] - a[1]);
+    const top = gains[0][0], up = rk[top] < rka[top];
+    const movers = DRIVERS.filter(d => d.code !== top && rk[d.code] < rka[d.code]).map(d => `${last(d.code)} to P${rk[d.code] + 1}`);
+    return [`With luck equalized, ${last(top)} gains ${gains[0][1]} points` + (up ? ` and jumps to P${rk[top] + 1}` : "") + (movers.length ? `; ${movers.join(", ")}` : ""),
+      `${incs.length} incidents undone at once, with every knock-on effect included. Toggle categories to see what each kind of bad luck is worth.`];
+  }
+  if (code) {
+    const g = res.totals[code] - ACTUAL.totals[code];
+    const hurt = DRIVERS.filter(d => d.code !== code && res.totals[d.code] < ACTUAL.totals[d.code]).map(d => `${d.code} ${sgn(res.totals[d.code] - ACTUAL.totals[d.code])}`);
+    return [`${D[code].name}: ${g > 0 ? sgn(g) + " points of bad luck" : "no counted bad luck"}, P${rka[code] + 1} → P${rk[code] + 1}`,
+      (incs.length ? `${incs.length} incident${incs.length > 1 ? "s" : ""} undone for ${last(code)} only. ` : "") + (hurt.length ? `Everyone else stays put except for being pushed down: ${hurt.join(", ")}.` : "Nobody else loses points.")];
+  }
+  if (id === "matrix") {
+    const codes = DRIVERS.map(d => d.code);
+    const costs = codes.map(x => { const r = compute(active().filter(i => i.d === x)); return [x, codes.reduce((s, y) => s + (y === x ? 0 : r.totals[y] - ACTUAL.totals[y]), 0)]; }).sort((a, b) => a[1] - b[1]);
+    return [`Undoing ${last(costs[0][0])}'s bad luck costs the rest ${-costs[0][1]} points`, "Restoring one driver's results pushes others down the order. Here is who pays for whose misfortune."];
+  }
+  return [`Every incident: ${INCIDENTS.length} counted, ${EXCLUDED.length} ruled self-inflicted`, "Points shown are each incident on its own; knock-on shows who loses places when it's undone."];
+};
+let lockH = [0, 0];
+const lockHead = (fresh = false) => {
+  const h1 = document.getElementById("title"), le = document.getElementById("lede"), box = h1.parentNode;
+  const ph = h1.cloneNode(), pl = le.cloneNode();
+  [ph, pl].forEach(el => { el.removeAttribute("id"); el.style.cssText = "position:absolute;visibility:hidden;left:0;right:0;min-height:0"; });
+  box.style.position = "relative"; box.append(ph, pl);
+  let mh = fresh ? 0 : lockH[0], ml = fresh ? 0 : lockH[1];
+  const measure = () => TABS.forEach(t => { const [a, b] = headFor(t.id); ph.textContent = a; pl.textContent = b; mh = Math.max(mh, Math.ceil(ph.getBoundingClientRect().height)); ml = Math.max(ml, Math.ceil(pl.getBoundingClientRect().height)); });
+  // every tab, in the current toggle state and with any one toggle flipped, so a single click never grows the header
+  measure();
+  [cats, confs].forEach(o => Object.keys(o).forEach(k => { o[k] = !o[k]; measure(); o[k] = !o[k]; }));
+  ph.remove(); pl.remove();
+  lockH = [mh, ml];
+  h1.style.minHeight = mh + "px"; le.style.minHeight = ml + "px";
+};
+let rsz; window.addEventListener("resize", () => { clearTimeout(rsz); rsz = setTimeout(() => lockHead(true), 120); });
+if (document.fonts) document.fonts.ready.then(() => lockHead(true));
+
+// ---------- render
+const render = () => {
+  TABS.forEach(t => document.getElementById("t-" + t.id).setAttribute("aria-selected", t.id === current));
+  const { res, incs, code } = scenario(current);
+  const rk = rankOf(res.totals), rka = rankOf(ACTUAL.totals);
+  const T = document.getElementById("title"), L = document.getElementById("lede"), left = document.getElementById("left"), right = document.getElementById("right");
+  ctl.style.visibility = current === "actual" ? "hidden" : "";
+  [T.textContent, L.textContent] = headFor(current); lockHead();
+  document.getElementById("chartsec").hidden = current === "matrix";
+  document.getElementById("mxsec").hidden = current !== "matrix";
+  drawBoard(res, code);
+  if (current === "actual") {
+    left.innerHTML = standingsTable(res); right.innerHTML = ledger(compute(active()));
+  } else if (current === "equalized") {
+    left.innerHTML = standingsTable(res); right.innerHTML = ledger(res);
+  } else if (code) {
+    const all = INCIDENTS.filter(i => i.d === code), ex = EXCLUDED.filter(e => e.d === code);
+    left.innerHTML = standingsTable(res, code);
+    right.innerHTML = `<h2>What went wrong for ${esc(last(code))}</h2>` + (all.length ? all.map(i => incCard(i, res)).join("") : `<p class="note">Nothing counted.</p>`) +
+      (ex.length ? `<h2 style="margin-top:22px">Not counted (his own doing)</h2>` + ex.map(e => `<div class="inc"><div class="rd">${e.r}<small>${esc(RNAME[e.r])}</small></div><div><p style="margin:0">${esc(e.why)}</p></div><div></div></div>`).join("") : "");
+  } else if (current === "matrix") {
+    document.getElementById("mxsec").innerHTML = matrix();
+    left.innerHTML = standingsTable(res); right.innerHTML = ledger(res);
+  } else {
+    left.innerHTML = `<h2>Not counted</h2>` + EXCLUDED.map(e => `<div class="inc"><div class="rd">${e.r}<small>${esc(RNAME[e.r])}</small></div><div><h3><span class="dot" style="--c:${cvar(e.d)}"></span>${esc(D[e.d].name)}</h3><p>${esc(e.why)}</p></div><div></div></div>`).join("");
+    right.innerHTML = `<h2>Counted</h2>` + [...INCIDENTS].sort((a, b) => ROUNDS.findIndex(r => r.id === a.r) - ROUNDS.findIndex(r => r.id === b.r)).map(i => incCard(i, compute([i]))).join("");
+  }
+};
+const go = id => { current = id; try { history.replaceState(null, "", "#" + id); } catch (e) { location.hash = id; } render(); };
+const fromHash = () => { const h = location.hash.slice(1); if (TABS.some(t => t.id === h)) current = h; render(); };
+window.addEventListener("hashchange", fromHash);
+fromHash();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>F1 Race Pace</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Titillium+Web:wght@400;600;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: dense timing-screen analysis, same family as the bad-luck standings page
+   IDEA a pit-wall delta display: each team is one bar with a marker that slides toward the quicker driver
+   PICTURE eleven team-mate sliders on one shared scale; the marker moves when you change how pace is measured
+   COLOUR white / F1 carbon #15151e, ink, team colours as marks, F1 red for the active tab only
+   TYPE Titillium Web 900 for names and figures, 400/600 for text
+   LAYOUT carbon strip with title + category tabs + team chips; slider board full width; detail panels in two columns, one on phones */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#15151e);--ink:light-dark(#15151e,#f3f3f5);--mute:light-dark(#5d5d6b,#a4a4b2);
+--line:light-dark(#e3e3ea,#2c2c3a);--panel:light-dark(#f2f2f6,#1f1f2b);--strip:#15151e;--red:#e10600;--c:#888}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Titillium Web",system-ui,sans-serif;overflow-x:clip}
+.band{padding-inline:max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--strip);color:#fff;padding-top:20px}
+h1{font-weight:900;font-size:clamp(26px,3.8vw,42px);line-height:1.08;letter-spacing:-.02em;margin:0 0 8px;text-wrap:balance}
+.lede{margin:0 0 16px;color:#c9c9d4;max-width:74ch}
+.tabs{display:flex;gap:0 2px;overflow-x:auto;scrollbar-width:thin}
+.tab{flex:none;background:none;border:0;color:#b9b9c6;font:600 15px "Titillium Web",sans-serif;padding:11px 12px;min-height:44px;cursor:pointer;border-bottom:4px solid transparent}
+.tab:hover{color:#fff}.tab[aria-selected=true]{color:#fff;border-bottom-color:var(--red)}
+button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.teams{display:flex;gap:8px;overflow-x:auto;padding:14px 0 6px;scrollbar-width:thin}
+.chip{flex:none;font:600 14px "Titillium Web",sans-serif;border:1px solid var(--line);background:var(--bg);color:var(--mute);border-radius:99px;padding:6px 12px;min-height:36px;cursor:pointer;white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:7px;background:var(--c)}
+h2{font-weight:900;font-size:21px;margin:0 0 4px;line-height:1.15}
+.sub{color:var(--mute);font-size:14px;margin:0 0 12px;max-width:78ch}
+section{margin:26px 0}
+/* slider rows */
+.axis{display:grid;grid-template-columns:var(--nw) minmax(0,1fr) var(--nw);gap:0 14px;font-size:13px;color:var(--mute)}
+.axis div{display:flex;justify-content:space-between}
+.h2h{--nw:150px;display:grid;grid-template-columns:var(--nw) minmax(0,1fr) var(--nw);gap:0 14px;align-items:center;padding:9px 0;border-top:1px solid var(--line);cursor:pointer;background:none;border-inline:0;border-bottom:0;width:100%;color:inherit;font:inherit;text-align:left}
+.h2h:hover .trk{background:color-mix(in srgb,var(--c) 14%,var(--panel))}
+.who{line-height:1.15}.who b{display:block;font-weight:700;font-size:17px}.who small{color:var(--mute);font-size:13px}
+.who.r{text-align:right}.who.win b{font-weight:900}.who.win b::after{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c);margin-left:6px;vertical-align:2px}
+.who.r.win b::after{display:none}.who.r.win b::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c);margin-right:6px;vertical-align:2px}
+.trk{position:relative;height:34px;background:var(--panel);border-radius:4px;margin-top:20px}
+.trk .mid{position:absolute;left:50%;top:-4px;bottom:-4px;width:2px;background:var(--ink);opacity:.55}
+.trk .fill{position:absolute;top:6px;bottom:6px;background:var(--c);border-radius:3px;transition:left .6s cubic-bezier(.4,.1,.2,1),width .6s cubic-bezier(.4,.1,.2,1)}
+.trk .wh{position:absolute;top:50%;height:2px;background:var(--ink);transition:left .6s,width .6s}
+.trk .ghost{position:absolute;top:3px;bottom:3px;width:0;border-left:2px dashed var(--mute);transition:left .6s}
+.trk .knob{position:absolute;top:-3px;bottom:-3px;width:12px;margin-left:-6px;background:var(--bg);border:3px solid var(--ink);border-radius:4px;transition:left .6s cubic-bezier(.4,.1,.2,1)}
+.trk .lab{position:absolute;top:-21px;transform:translateX(-50%);font-weight:900;font-size:15px;white-space:nowrap;transition:left .6s cubic-bezier(.4,.1,.2,1)}
+.trk .lab small{font-weight:600;color:var(--mute);font-size:12px;margin-left:5px}
+.h2h.big{cursor:default;--nw:190px;border-top:0}.h2h.big .who b{font-size:clamp(20px,3vw,30px);font-weight:900}.h2h.big .trk{height:44px;margin-top:26px}.h2h.big .lab{font-size:20px;top:-28px}
+.take{grid-column:1/-1;font-weight:700;font-size:15px;line-height:1.35;margin-top:10px;max-width:96ch}
+.takeaway{font-weight:700;font-size:clamp(17px,1.8vw,20px);line-height:1.4;margin:22px 0 0;max-width:72ch;padding-left:14px;border-left:4px solid var(--c)}
+.mini{display:grid;grid-template-columns:11.5em minmax(0,1fr) 5.2em;gap:0 12px;align-items:center;padding:6px 0;border-top:1px solid var(--line);width:100%;background:none;border-inline:0;border-bottom:0;color:inherit;font:inherit;text-align:left}
+button.mini{cursor:pointer}button.mini:hover .trk{background:color-mix(in srgb,var(--c) 14%,var(--panel))}
+.mini .trk{height:22px;margin:0}.mini .trk .fill{top:4px;bottom:4px}.mini .trk .knob{width:10px;margin-left:-5px;border-width:2px}
+.mini .lbl{font-size:15px;line-height:1.2}.mini .lbl small{display:block;color:var(--mute);font-size:13px}.types .mini .lbl small{min-height:2.5em}
+.mini .v{text-align:right;font-weight:900;white-space:nowrap;font-variant-numeric:tabular-nums}.mini .v small{display:block;font-weight:400;color:var(--mute);font-size:12px}
+.mini.on{box-shadow:inset 4px 0 0 var(--red);padding-left:10px;margin-left:-10px;width:calc(100% + 10px)}
+.ends{display:grid;grid-template-columns:11.5em minmax(0,1fr) 5.2em;gap:0 12px;font-size:13px;color:var(--mute)}.ends div{display:flex;justify-content:space-between}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px clamp(20px,4vw,48px)}
+.allyrs{margin-top:8px}.allyrs .two{gap:4px clamp(20px,4vw,48px)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(13.5em,1fr));gap:10px;margin:18px 0 4px}
+.tile{background:var(--panel);border-radius:6px;padding:12px 14px}.tile b{display:block;font-weight:900;font-size:22px;line-height:1.1}.tile span{font-size:14px;color:var(--mute)}
+/* race rows */
+.rr{display:grid;grid-template-columns:6.4em minmax(0,1fr) 4.6em minmax(0,13em);gap:0 12px;align-items:center;padding:5px 0;border-top:1px solid var(--line);width:100%;background:none;border-inline:0;border-bottom:0;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.rr:hover .trk,.rr.on .trk{background:color-mix(in srgb,var(--c) 16%,var(--panel))}
+.ty{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px}.rr .rc b{font-weight:900}.rr .rc small{display:block;color:var(--mute);font-size:12px;line-height:1.1}
+.rr .trk{height:20px;margin:0}.rr .trk .fill{top:3px;bottom:3px}
+.rr .exp{position:absolute;top:-5px;width:0;height:0;margin-left:-5px;border:5px solid transparent;border-top:7px solid var(--ink)}
+.rr .v{text-align:right;font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rr .vd{font-size:13px;color:var(--mute);line-height:1.25;height:2.5em;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;align-self:center}
+.ends.r4{grid-template-columns:6.4em minmax(0,1fr) 4.6em minmax(0,13em)}.rr.na{cursor:default}.rr.na .trk{opacity:.4}
+.tag{display:inline-block;font-size:12px;border:1px solid var(--line);border-radius:4px;padding:0 5px;margin-right:4px;color:var(--mute);white-space:nowrap}
+.fig{position:relative;height:340px;margin-top:8px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px "Titillium Web",sans-serif;fill:var(--mute)}
+.lapctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--mute);margin-top:6px}
+.key i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.fb{display:grid;grid-template-columns:8.5em minmax(0,1fr) 4.2em;gap:0 10px;align-items:center;padding:3px 0;font-size:15px}
+.fb i{display:block;height:14px;border-radius:2px;background:var(--c)}.fb .v{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+.cols2{columns:2;column-gap:clamp(20px,4vw,48px)}.cols2>*{break-inside:avoid}
+ul.plain{list-style:none;padding:0;margin:0}ul.plain li{border-top:1px solid var(--line);padding:7px 0;font-size:15px}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);padding:7px 9px;border-radius:6px;font-size:13px;line-height:1.35;z-index:5;max-width:230px;opacity:0;transition:opacity .12s}
+details{border-top:1px solid var(--line);padding:12px 0;margin-bottom:40px}summary{cursor:pointer;font-weight:700}details p{color:var(--mute);font-size:15px;max-width:84ch}
+[hidden]{display:none!important}
+@media(max-width:820px){.types .mini .lbl small{min-height:3.75em}.two{grid-template-columns:minmax(0,1fr)}.cols2{columns:1}.rr,.ends.r4{grid-template-columns:5.2em minmax(0,1fr) 4.4em}.ends.r4>span:last-child{display:none}.rr .vd{grid-column:1/-1;margin-bottom:2px}}
+@media(max-width:600px){.h2h,.h2h.big,.axis{grid-template-columns:minmax(0,1fr) minmax(0,1fr);--nw:auto}.h2h .trk{grid-column:1/-1;grid-row:2;margin-top:24px}.h2h .who.r{grid-column:2;grid-row:1}.h2h .take{grid-row:3}.axis div{grid-column:1/-1}.axis span:empty,#scaleNote{display:none}
+.mini,.ends{grid-template-columns:7.2em minmax(0,1fr) 4.4em;gap:0 8px}.types .mini .lbl small{min-height:3.75em}.mini .lbl{font-size:14px}.fig{height:280px}}
+@media(prefers-reduced-motion:reduce){.trk *{transition:none!important}}
+</style>
+</head>
+<body>
+<!--SITENAV-->
+<header class="band top">
+  <div class="wrap">
+    <h1 id="title">F1 2026 race pace, team-mate against team-mate</h1>
+    <p class="lede" id="lede">Loading lap data for 22 races…</p>
+    <nav class="tabs" role="tablist" id="cats" aria-label="How pace is measured"></nav>
+  </div>
+</header>
+<main class="band"><div class="wrap">
+  <div class="teams" id="teams" aria-label="Team"></div>
+  <div id="overview">
+    <section>
+      <div class="axis"><span></span><div><span>← left driver quicker</span><span id="scaleNote"></span><span>right driver quicker →</span></div><span></span></div>
+      <div id="board"></div>
+      <p class="sub" style="margin-top:10px">The driver on the left is the one bookmakers rated the better title bet before the season (<span id="oddsNote"></span>). The marker slides toward the quicker driver; the number is his lap-time advantage. Thin line = ±1 standard error. Dashed line = where the marker sits on raw race pace. Select a team for the full breakdown.</p>
+      <div class="tiles" id="tiles"></div>
+    </section>
+    <div class="two">
+      <section id="fieldsec"><h2 id="fieldh">Pace against the fastest car</h2><p class="sub" id="fieldsub"></p><div id="field"></div></section>
+      <section><h2>What following another car costs</h2><p class="sub">Seconds lost per lap when less than 1 second behind another car, from the same model that corrects for fuel and tyres. A negative number means the tow outweighs the dirty air.</p><div id="dirty"></div></section>
+    </div>
+  </div>
+  <div id="teamview" hidden></div>
+  <details>
+    <summary>How the numbers are made</summary>
+    <p><b>Data.</b> Lap-by-lap timing for <span id="scope">every Grand Prix of the season</span>, from the TracingInsights season archives (2020 onwards), which are built from F1's live timing through FastF1 with official race lap times from Jolpica: lap times, sector timestamps, tyre compound and age, pit laps and track status. Sprints are not included. Races with almost no green-flag running (Spa 2021) are left out.</p>
+    <p><b>Which laps count.</b> Lap 1, in-laps, out-laps, safety car and VSC laps, the lap after each neutralisation, and the last two laps before a retirement are dropped everywhere. <i>Actual pace</i> then compares raw times on the lap numbers both team-mates completed. The other race views use green-flag laps on slick tyres only.</p>
+    <p><b>Corrections.</b> For each race one model is fitted to the whole field: lap time = driver + lap number (fuel burn and track evolution) + tyre compound + tyre age per compound + two traffic terms. In mixed-weather races (more than 4% of laps on intermediates or wets, tagged "wet/dry") each lap number gets its own term because the track was changing. Every lap is then corrected to the same fuel load and the same tyre. Laps more than about 1.5 seconds slower than the model expects (mistakes, being lapped, fights) are removed.</p>
+    <p><b>Clean air.</b> A lap is clean when the gap to the car physically ahead is at least 2 seconds at the start line, both sector lines and the finish line. The gap is computed from every car's timing-line crossings, so lapped cars count as traffic. Rerunning with 1.5 s and 3 s thresholds keeps the same quicker driver in every 2026 pairing.</p>
+    <p><b>Damage removed.</b> Laps affected by damage or car problems that race reports documented are cut (the list is on each team page). The list exists for 2026 so far; it is my reading of the reports, thorough for the top four teams and thin for the midfield, and three entries have no lap number, so the whole race is removed. For other seasons this view is clean air with the estimate below filling thin races. When that leaves fewer than five clean laps for a driver, the race uses all remaining green laps with the model's traffic cost taken off, marked "est."</p>
+    <p><b>Left and right.</b> In each pairing the driver on the left is the one bookmakers rated the better title bet before that season. When no price separated them, the better championship finish the year before decides (rookies last). The source for each season is on the team page.</p>
+    <p><b>All seasons together.</b> Every race two drivers shared a car in, across every season in the data, combined the same way as a season. It sits in the same place on every team page.</p>
+    <p><b>Season figure.</b> Each race's gap is a percentage of lap time. Races are combined with weights that favour larger samples but cap any one race's influence. The thin line is one standard error from the race-to-race scatter; when it crosses the centre line the pair is too close to call.</p>
+    <p><b>Form.</b> From the fourth race on, each race has an expected gap: the average of the season-to-date gap and the last three races. The verdict compares the actual gap with that.</p>
+    <p><b>Limits.</b> Tyre and fuel effects are estimated for the field, not per car. Clean-air samples are small at some races. Team orders, engine modes and energy saving are invisible in lap times. Track types are my own classification.</p>
+  </details>
+</div></main>
+<div class="tip" id="tip"></div>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+const CATS = [
+  { id: "actual", k: "raw", label: "Actual pace", short: "raw race pace", lede: "Raw lap times on the lap numbers both team-mates ran under green. Nothing is corrected, so traffic, tyre age, strategy and damage are all still in there." },
+  { id: "corrected", k: "all", label: "Fuel and tyre corrected", short: "corrected pace", lede: "Every green-flag lap, corrected for fuel load, tyre compound and tyre age. Traffic still counts against you." },
+  { id: "clean", k: "clean", label: "Clean air", short: "clean air", lede: "Only laps with at least 2 seconds to the car ahead at every timing line, corrected for fuel and tyres. This is the closest thing to what the driver and car can do alone." },
+  { id: "best", k: "fix", label: "Clean air, damage removed", short: "clean air with damage removed", lede: "Clean-air laps with documented damage and car problems cut out. Where too few clean laps remain, a traffic-adjusted estimate fills in." },
+  { id: "quali", k: "quali", label: "Qualifying", short: "qualifying", lede: "Best lap in the last qualifying segment both drivers reached. One-lap pace, as a reference for the race numbers." },
+];
+const TEAMNAME = { "Red Bull Racing": "Red Bull", "Haas F1 Team": "Haas", "Alfa Romeo Racing": "Alfa Romeo" };
+const TYPEC = { fast: "#3671c6", power: "#d4002a", tech: "#00a19c", mixed: "#8a8a99" };
+const SCALE = 1.0;
+const sgn = (n, d = 2) => (n > 0 ? "+" : n < 0 ? "−" : "±") + Math.abs(n).toFixed(d);
+const pc = n => Math.abs(n).toFixed(2) + "%";
+let S, YEAR, ALL = null, SUMS = {}, LAPS = {}, YEARS = [], cat = "clean", team = null, selRace = null, lapMode = "t";
+const state = () => CATS.find(c => c.id === cat);
+const tname = t => TEAMNAME[t.team] || t.team;
+const slug = t => t.slug;
+const chipName = t => t.main ? tname(t) : `${tname(t)} (${ln(t.A)}/${ln(t.B)})`;
+const odd = c => S.odds && S.odds[c];
+const ln = c => (S.drivers[c] || {}).ln || c;
+const isDark = () => { const t = document.documentElement.dataset.theme; return t ? t === "dark" : matchMedia("(prefers-color-scheme: dark)").matches; };
+const lum = h => { const v = [0, 2, 4].map(i => parseInt(h.substr(i, 2), 16) / 255).map(x => x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
+// team colours come from the timing feed; a near-white or near-black one would vanish on that theme's background
+const col = c => { const h = ((S.drivers[c] || {}).tc || "888888").replace("#", ""), L = lum(h); return isDark() ? (L < 0.03 ? "#b6babd" : "#" + h) : (L > 0.7 ? "#7d7d8c" : "#" + h); };
+const xpos = m => Math.max(1.5, Math.min(98.5, 50 - m / SCALE * 50));
+const labPos = x => x < 24 ? ["0%", "0"] : x > 76 ? ["100%", "-100%"] : [x + "%", "-50%"];
+const close = s => !s || Math.abs(s.m) < s.se;
+
+// one slider track; m > 0 means the left driver is quicker
+const track = (m, o = {}) => {
+  if (m == null) return `<div class="trk"><i class="mid"></i></div>`;
+  const x = xpos(m), l = Math.min(50, x), w = Math.abs(50 - x);
+  let h = `<div class="trk"><i class="fill" style="left:${l}%;width:${w}%"></i><i class="mid"></i>`;
+  if (o.se) { const a = xpos(m + o.se), b = xpos(m - o.se); h += `<i class="wh" style="left:${a}%;width:${b - a}%"></i>`; }
+  if (o.ghost != null) h += `<i class="ghost" style="left:${xpos(o.ghost)}%"></i>`;
+  if (o.exp != null) h += `<i class="exp" style="left:${xpos(o.exp)}%"></i>`;
+  if (o.knob !== false) h += `<i class="knob" style="left:${x}%"></i>`;
+  if (o.lab) { const [L, T] = labPos(x); h += `<span class="lab" style="left:${L};transform:translateX(${T})">${o.lab}</span>`; }
+  return h + `</div>`;
+};
+const secs = m => (Math.abs(m) / 100 * S.meanRef).toFixed(2);
+const mini = (label, small, s, A, B, o = {}) => {
+  const tag = o.go ? "button" : "div";
+  const v = s ? `${pc(s.m)}<small>${close(s) ? "too close" : esc(ln(s.m > 0 ? A : B))}</small>` : `–<small>no data</small>`;
+  return `<${tag} class="mini${o.on ? " on" : ""}"${o.go ? ` data-go="${o.go}"` : ""}><span class="lbl">${esc(label)}${small ? `<small>${esc(small)}</small>` : ""}</span>${track(s ? s.m : null, { se: s && s.se })}<span class="v">${v}</span></${tag}>`;
+};
+const ends = (A, B) => `<div class="ends"><span></span><div><span>← ${esc(ln(A))}</span><span>${esc(ln(B))} →</span></div><span></span></div>`;
+
+// ---------- overview
+const buildBoard = () => {
+  $("board").innerHTML = S.teams.map((t, i) => `<button class="h2h" data-team="${slug(t)}" style="--c:${col(t.A)}" id="row${i}">
+    <span class="who l"><b>${esc(ln(t.A))}</b><small></small></span>
+    <div class="trk"><i class="fill"></i><i class="mid"></i><i class="wh"></i><i class="ghost"></i><i class="knob"></i><span class="lab"></span></div>
+    <span class="who r"><b>${esc(ln(t.B))}</b><small></small></span><span class="take">${esc(t.take || "")}</span></button>`).join("");
+  $("scaleNote").textContent = `scale ±${SCALE.toFixed(1)}% of lap time`;
+};
+const drawBoard = () => {
+  const k = state().k;
+  S.teams.forEach((t, i) => {
+    const el = $("row" + i), s = t.season[k], raw = t.season.raw, q = sel => el.querySelector(sel);
+    const whoL = q(".who.l"), whoR = q(".who.r");
+    if (!s) { q(".lab").textContent = "no data"; return; }
+    const x = xpos(s.m), a = xpos(s.m + s.se), b = xpos(s.m - s.se);
+    q(".fill").style.left = Math.min(50, x) + "%"; q(".fill").style.width = Math.abs(50 - x) + "%";
+    q(".wh").style.left = a + "%"; q(".wh").style.width = (b - a) + "%";
+    q(".knob").style.left = x + "%";
+    q(".ghost").style.left = xpos(raw ? raw.m : s.m) + "%"; q(".ghost").style.opacity = (k === "raw" || k === "quali" || !raw) ? 0 : 1;
+    const lab = q(".lab"), [LL, LT] = labPos(x); lab.style.left = LL; lab.style.transform = `translateX(${LT})`;
+    lab.innerHTML = `−${pc(s.m)}<small>${close(s) ? "too close to call" : "≈" + secs(s.m) + " s a lap"}</small>`;
+    whoL.classList.toggle("win", s.m > 0 && !close(s)); whoR.classList.toggle("win", s.m < 0 && !close(s));
+    whoL.querySelector("small").textContent = `quicker in ${s.wA} of ${s.n}`; whoR.querySelector("small").textContent = `quicker in ${s.wB} of ${s.n}`;
+    el.setAttribute("aria-label", `${tname(t)}: ${ln(s.m > 0 ? t.A : t.B)} quicker than ${ln(s.m > 0 ? t.B : t.A)} by ${pc(s.m)}`);
+  });
+};
+const lede = c => c.k === "fix" && !S.damageList ? c.lede.replace(/Where too few.*$/, "") + "No damage list for this season yet, so this is clean air with estimates where clean laps ran out." : c.lede;
+const extremes = k => {
+  const rows = S.teams.filter(t => t.season[k]);
+  const big = [...rows].sort((a, b) => Math.abs(b.season[k].m) - Math.abs(a.season[k].m))[0];
+  const tight = [...rows].sort((a, b) => Math.abs(a.season[k].m) - Math.abs(b.season[k].m))[0];
+  return { rows, big, tight };
+};
+const head = (c, ts) => {
+  const k = c.k;
+  if (!ts) {
+    const { big, tight } = extremes(k), f = t => ln(t.season[k].m > 0 ? t.A : t.B);
+    return [`${YEAR} ${c.label.toLowerCase()}: ${f(big)} has the biggest edge on a team-mate, ${ln(tight.A)} and ${ln(tight.B)} are closest`, lede(c)];
+  }
+  const t = S.teams.find(x => slug(x) === ts), A = t.A, B = t.B, s = t.season[k];
+  const fastN = s ? ln(s.m > 0 ? A : B) : "", slowN = s ? ln(s.m > 0 ? B : A) : "";
+  return [!s ? `${ln(A)} v ${ln(B)}: no data in this view` : close(s) ? `${ln(A)} and ${ln(B)} are too close to call in ${c.short}` : `${fastN} is ${pc(s.m)} quicker than ${slowN} in ${c.short}`,
+    (s ? `${YEAR}: about ${secs(s.m)} s a lap, from ${s.n} races; ${ln(A)} quicker in ${s.wA}, ${ln(B)} in ${s.wB}. ` : "") + lede(c)];
+};
+// reserve the height of the tallest title and subtitle this page can show, so switching tabs never moves anything
+const lockHead = () => {
+  const h1 = $("title"), le = $("lede"), probe = h1.parentNode;
+  const ph = h1.cloneNode(), pl = le.cloneNode();
+  [ph, pl].forEach(el => { el.removeAttribute("id"); el.style.cssText = "position:absolute;visibility:hidden;left:0;right:0;min-height:0"; });
+  probe.style.position = "relative"; probe.append(ph, pl);
+  let mh = 0, ml = 0;
+  CATS.forEach(c => { const [a, b] = head(c, team); ph.textContent = a; pl.textContent = b; mh = Math.max(mh, Math.ceil(ph.getBoundingClientRect().height)); ml = Math.max(ml, Math.ceil(pl.getBoundingClientRect().height)); });
+  ph.remove(); pl.remove();
+  h1.style.minHeight = mh + "px"; le.style.minHeight = ml + "px";
+};
+const setHead = () => { const [a, b] = head(state(), team); $("title").textContent = a; $("lede").textContent = b; };
+const drawTiles = () => {
+  const c = state(), k = c.k, rows = S.teams.filter(t => t.season[k]);
+  const big = [...rows].sort((a, b) => Math.abs(b.season[k].m) - Math.abs(a.season[k].m))[0];
+  const tight = [...rows].sort((a, b) => Math.abs(a.season[k].m) - Math.abs(b.season[k].m))[0];
+  const fast = t => ln(t.season[k].m > 0 ? t.A : t.B), slow = t => ln(t.season[k].m > 0 ? t.B : t.A);
+  const tiles = [
+    [pc(big.season[k].m), `Biggest gap: ${fast(big)} over ${slow(big)}`],
+    [pc(tight.season[k].m), `Closest pair: ${ln(tight.A)} and ${ln(tight.B)}`],
+  ];
+  if (k !== "raw" && k !== "quali") {
+    const mv = [...rows].filter(t => t.season.raw).sort((a, b) => Math.abs(b.season[k].m - b.season.raw.m) - Math.abs(a.season[k].m - a.season.raw.m))[0];
+    const d = mv.season[k].m - mv.season.raw.m;
+    tiles.push([sgn(d) + "%", `Biggest shift from raw pace, toward ${ln(d > 0 ? mv.A : mv.B)} (${ln(mv.A)} v ${ln(mv.B)})`]);
+  } else {
+    const one = [...rows].sort((a, b) => Math.abs(b.season[k].wA - b.season[k].wB) / b.season[k].n - Math.abs(a.season[k].wA - a.season[k].wB) / a.season[k].n)[0];
+    tiles.push([`${Math.max(one.season[k].wA, one.season[k].wB)}–${Math.min(one.season[k].wA, one.season[k].wB)}`, `Most one-sided: ${fast(one)} against ${slow(one)}`]);
+  }
+  const p = S.pred[k];
+  if (p && k !== "quali") tiles.push([Math.round(p.signLT * 100) + "%", `of races where season form picked the quicker team-mate (that weekend's qualifying: ${Math.round(p.signQ * 100)}%)`]);
+  $("tiles").innerHTML = tiles.map(([b, s]) => `<div class="tile"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join("");
+};
+const drawField = () => {
+  const k = state().k; $("fieldsec").hidden = k === "quali";
+  const fk = k === "raw" ? "all" : k;
+  $("fieldh").textContent = "Pace against the fastest car";
+  $("fieldsub").textContent = `Average gap to the quickest driver in each race, ${fk === "all" ? "fuel and tyre corrected" : fk === "clean" ? "clean-air laps" : "clean-air laps, damage removed"}${k === "raw" ? " (raw times can't be compared across cars on different laps)" : ""}. Drivers with 10 or more races.`;
+  const rows = Object.entries(S.field).filter(([d, f]) => f[fk] && f[fk].n >= 10).map(([d, f]) => [d, f[fk].m]).sort((a, b) => a[1] - b[1]);
+  const mx = Math.max(...rows.map(r => r[1]));
+  $("field").innerHTML = rows.map(([d, m]) => `<div class="fb" style="--c:${col(d)}"><span>${esc(ln(d))}</span><span><i style="width:${Math.max(1, m / mx * 100)}%"></i></span><span class="v">+${m.toFixed(2)}%</span></div>`).join("");
+};
+const drawDirty = () => {
+  const rows = [...S.races].sort((a, b) => b.tr1 - a.tr1), mx = Math.max(...rows.map(r => r.tr1));
+  $("dirty").innerHTML = rows.map(r => `<div class="fb" style="--c:${TYPEC[r.type]}"><span>${esc(r.circuit)}</span><span><i style="width:${Math.max(1, Math.max(0, r.tr1) / mx * 100)}%"></i></span><span class="v">${sgn(r.tr1)} s</span></div>`).join("") +
+    `<div class="key">${Object.entries(S.types).map(([t, n]) => `<span><i style="background:${TYPEC[t]};border-radius:2px"></i>${esc(n)}</span>`).join("")}</div>`;
+};
+
+// ---------- team page
+const issTxt = x => x.replace(/^([A-Z]{3}): /, (m, c) => ln(c) + ": ");
+const verdict = (f, A, B) => {
+  if (!f) return "";
+  const r = f[3];
+  if (Math.abs(r) <= 0.2) return "As form predicted";
+  return `${ln(r > 0 ? A : B)} beat form by ${Math.abs(r).toFixed(2)}`;
+};
+const allSeasons = t => {
+  const A = t.A, B = t.B, key = [A, B].sort().join("-"), P = ALL && ALL.pairs[key], flip = A > B ? -1 : 1;
+  const fl = a => a && { ...a, m: a.m * flip, med: a.med * flip, wA: flip > 0 ? a.wA : a.wB, wB: flip > 0 ? a.wB : a.wA };
+  if (!P) return `<section class="allyrs"><h2>All seasons together</h2><p class="sub">No combined data for this pair.</p></section>`;
+  const yrs = P.years, k = state().k, span = ALL.seasons[0] + "–" + ALL.seasons[ALL.seasons.length - 1];
+  const sub = yrs.length > 1 ? `${ln(A)} and ${ln(B)} shared a garage in ${yrs.join(", ")}: ${P.races} races at ${P.teams.map(x => TEAMNAME[x] || x).join(" / ")}. Every race pooled.`
+    : `${ln(A)} and ${ln(B)} were team-mates only in ${yrs[0]} in the ${span} data, so this matches the season.`;
+  return `<section class="allyrs" style="--c:${col(A)}"><h2>All seasons together</h2><p class="sub">${esc(sub)}</p><div class="two"><div>${ends(A, B)}` +
+    CATS.map(x => { const a = fl(P.all[x.k]); return mini(x.label, a ? `${a.n} races, ${a.wA}–${a.wB}` : "", a, A, B, { on: x.id === cat }); }).join("") +
+    `</div><div><p class="sub" style="margin:0 0 4px">Each season in the view selected above</p>${ends(A, B)}` + yrs.map(y => { const v = P.byYear[y] && P.byYear[y][k]; const a = v == null ? null : { m: v * flip, se: 0, n: 0 };
+      return mini(String(y), y === YEAR ? "this season" : "select to open", a, A, B, { on: y === YEAR, go: y === YEAR ? null : "y" + y }); }).join("") +
+    `</div></div></section>`;
+};
+const drawTeam = () => {
+  const c = state(), k = c.k, t = S.teams.find(x => slug(x) === team), A = t.A, B = t.B, s = t.season[k], raw = t.season.raw;
+  const fastN = s ? ln(s.m > 0 ? A : B) : "", slowN = s ? ln(s.m > 0 ? B : A) : "";
+  const R = S.races, rk = Object.fromEntries(R.map(r => [r.id, r]));
+  // hero
+  let h = `<section style="--c:${col(A)}"><div class="h2h big"><span class="who l${s && s.m > 0 && !close(s) ? " win" : ""}"><b>${esc(ln(A))}</b><small>${esc(tname(t))} · ${odd(A) ? esc(odd(A)) + " for the title pre-season" : "pre-season pick (tiebreak)"}</small></span>
+    ${s ? track(s.m, { se: s.se, ghost: k !== "raw" && k !== "quali" && raw ? raw.m : null, lab: `−${pc(s.m)}<small>${close(s) ? "too close to call" : "≈" + secs(s.m) + " s a lap"}</small>` }) : track(null)}
+    <span class="who r${s && s.m < 0 && !close(s) ? " win" : ""}"><b>${esc(ln(B))}</b><small>${odd(B) ? esc(odd(B)) + " pre-season" : "no separating price"} · scale ±${SCALE.toFixed(1)}%</small></span></div><p class="takeaway">${esc(t.take || "")}</p></section>`;
+  // five ways + track types
+  h += `<div class="two" style="--c:${col(A)}"><section><h2>Same pair, measured five ways</h2><p class="sub">Each filter removes one more thing that isn't the driver. Select a row to switch view.</p>${ends(A, B)}` +
+    CATS.map(x => mini(x.label, t.season[x.k] ? `${t.season[x.k].n} races, ${t.season[x.k].wA}–${t.season[x.k].wB}` : "", t.season[x.k], A, B, { on: x.id === cat, go: x.id })).join("") + `</section>`;
+  h += `<section class="types"><h2>By type of track</h2><p class="sub">Does the gap change with the circuit? Notes compare each type with this pair's season average in the current view.</p>${ends(A, B)}` +
+    Object.entries(S.types).map(([ty, name]) => {
+      const x = t.types[k][ty], circuits = R.filter(r => r.type === ty && t.races[r.id] && t.races[r.id][k]).map(r => r.id).join(" ");
+      let note = x ? `${x.n} race${x.n > 1 ? "s" : ""}` : "No races in this view";
+      if (x && s && x.n >= 3) { const d = x.m - s.m; note += Math.abs(d) >= 0.12 ? `, suits ${ln(d > 0 ? A : B)} (${Math.abs(d).toFixed(2)} better than usual)` : ", about the usual gap"; }
+      else if (x && x.n < 3) note += ", too few to judge";
+      return mini(name, note, x, A, B) ;
+    }).join("") + `</section></div>` + allSeasons(t);
+  // race by race
+  const fm = t.form[k] || {}, withF = R.filter(r => fm[r.id] && t.races[r.id] && t.races[r.id][k]);
+  const hits = withF.filter(r => Math.sign(fm[r.id][2]) === Math.sign(t.races[r.id][k][0])).length;
+  const mae = withF.length ? withF.reduce((a, r) => a + Math.abs(fm[r.id][3]), 0) / withF.length : 0;
+  h += `<section style="--c:${col(A)}"><h2>Race by race, against form</h2><p class="sub">Bar = the gap in that race. Triangle = what form predicted (half season-to-date, half last three races).${withF.length ? ` Form picked the quicker driver in ${hits} of ${withF.length} races and missed the size by ${mae.toFixed(2)}% on average.` : ""} Select a race to see its laps.</p>
+    <div class="ends r4"><span></span><div><span>← ${esc(ln(A))}</span><span>${esc(ln(B))} →</span></div><span></span><span></span></div>`;
+  R.forEach(r => {
+    const row = t.races[r.id], d = row && row[k], f = fm[r.id];
+    const tags = (r.mixed && k !== "quali" ? `<span class="tag">wet/dry</span>` : "") + (k === "quali" && r.qWet ? `<span class="tag">wet</span>` : "") + (k === "fix" && d && d[5] ? `<span class="tag">est.</span>` : "") + (row && row.issue.length && k !== "quali" ? `<span class="tag" title="${esc(row.issue.map(issTxt).join("; "))}">damage</span>` : "") + (k === "quali" && d ? `<span class="tag">${d[3]}</span>` : "");
+    if (!row) { const o = t.others.find(x => x.race === r.id); h += `<div class="rr na"><span class="rc"><b>${r.id}</b><small><i class="ty" style="background:${TYPEC[r.type]}"></i>${esc(r.circuit)}</small></span>${track(null)}<span class="v">–</span><span class="vd">${o ? esc(ln(o.A) + " and " + ln(o.B) + " drove") : "Not both in the race"}</span></div>`; return; }
+    if (!d) { h += `<div class="rr na"><span class="rc"><b>${r.id}</b><small><i class="ty" style="background:${TYPEC[r.type]}"></i>${esc(r.circuit)}</small></span>${track(null)}<span class="v">–</span><span class="vd">${tags}${k === "fix" && row.issue.length ? "Removed. " + esc(row.issue.map(issTxt).join("; ")) : k === "clean" ? "Too few clean-air laps" : "Too few comparable laps"}</span></div>`; return; }
+    const n = k === "quali" ? "" : k === "raw" ? `${d[3]} shared laps` : `${d[3]} v ${d[4]} laps`;
+    h += `<button class="rr${selRace === r.id ? " on" : ""}" data-race="${r.id}" title="${f ? `Season form ${sgn(f[0])}, last three ${sgn(f[1])}, actual ${sgn(d[0])}` : ""}"><span class="rc"><b>${r.id}</b><small><i class="ty" style="background:${TYPEC[r.type]}"></i>${esc(r.circuit)}</small></span>
+      ${track(d[0], { knob: false, exp: f ? f[2] : null })}<span class="v">${Math.abs(d[0]) < 0.005 ? "0.00%" : pc(d[0])}</span>
+      <span class="vd">${tags}${esc(verdict(f, A, B) || n)}</span></button>`;
+  });
+  h += `<div class="key">${Object.entries(S.types).map(([ty, n]) => `<span><i style="background:${TYPEC[ty]};border-radius:2px"></i>${esc(n)}</span>`).join("")}<span>▼ predicted from form</span></div><div id="lapbox"></div></section>`;
+  // breakdown
+  const D = t.det, dm = x => D[x] ? D[x].m : null;
+  const notes = [], real = (d, a, b, min) => Math.abs(d) >= Math.max(min, Math.hypot(a.se, b.se));
+  if (D.early && D.late) { const d = D.late.m - D.early.m; notes.push(real(d, D.late, D.early, 0.08) ? `${ln(d > 0 ? A : B)} gains ${Math.abs(d).toFixed(2)}% from the first half of a stint to the second, which points to better tyre life.` : "No clear change in the gap through a stint, so neither is clearly easier on tyres."); }
+  if (D.traffic && D.free) { const d = D.traffic.m - D.free.m; notes.push(real(d, D.traffic, D.free, 0.1) ? `${ln(d > 0 ? B : A)} loses ${Math.abs(d).toFixed(2)}% more when running in traffic than in free air.` : "No clear difference between traffic and free air."); }
+  if (D.heavy && D.light) { const d = D.light.m - D.heavy.m; if (real(d, D.light, D.heavy, 0.1)) notes.push(`${ln(d > 0 ? A : B)} is relatively stronger in the second half of races, on lighter fuel.`); }
+  h += `<div class="two" style="--c:${col(A)}"><section><h2>Where the gap comes from</h2><p class="sub">Corrected green-flag laps with documented damage removed, split by situation. These are the same in every view.</p>${ends(A, B)}` +
+    [["early", "First half of stint", "fresher tyres"], ["late", "Second half of stint", "worn tyres"], ["heavy", "First half of race", "heavy fuel"], ["light", "Second half of race", "light fuel"], ["free", "Free air", "2 s or more ahead"], ["traffic", "In traffic", "under 2 s to the car ahead"], ["c_SOFT", "Soft tyre", ""], ["c_MEDIUM", "Medium tyre", ""], ["c_HARD", "Hard tyre", ""]]
+      .filter(x => D[x[0]]).map(x => mini(x[1], `${x[2]}${x[2] ? ", " : ""}${D[x[0]].n} races`, D[x[0]], A, B)).join("") + `</section>`;
+  const iss = S.issues.filter(i => i.d === A || i.d === B);
+  h += `<section><h2>Reading it</h2><ul class="plain">${notes.map(n => `<li>${esc(n)}</li>`).join("")}` +
+    (s && raw && k !== "raw" && k !== "quali" ? `<li>Raw race pace says ${pc(raw.m)} for ${esc(ln(raw.m > 0 ? A : B))}; this view says ${pc(s.m)} for ${esc(ln(s.m > 0 ? A : B))}.</li>` : "") +
+    (t.season.quali && t.season.clean ? `<li>Qualifying: ${pc(t.season.quali.m)} for ${esc(ln(t.season.quali.m > 0 ? A : B))}. Clean-air race pace: ${pc(t.season.clean.m)} for ${esc(ln(t.season.clean.m > 0 ? A : B))}.</li>` : "") +
+    (t.others.length ? `<li>Pre-season favourite: ${esc(ln(t.fav ? t.fav.d : A))} (${esc(t.fav ? t.fav.why : "")}). Odds: ${esc(S.oddsSource || "")}.</li><li>Not in these numbers: ${t.others.map(o => `${o.race} (${esc(ln(o.A))} and ${esc(ln(o.B))})`).join(", ")}.</li>` : "") + `</ul>` +
+    `<h2 style="margin-top:20px">Damage and car problems removed</h2>${iss.length ? `<ul class="plain">${iss.map(i => `<li><b>${i.r}</b> ${esc(ln(i.d))}: ${esc(i.note)}${i.from > 1 || i.to < 99 ? ` (laps ${i.from}${i.to < 99 ? "–" + i.to : " on"})` : " (whole race)"}</li>`).join("")}</ul>` : `<p class="sub">${S.damageList ? "Nothing documented for this pair. In the damage-removed view their numbers only differ from clean air where an estimate fills a thin sample." : "No damage list for " + YEAR + " yet."}</p>`}</section></div>`;
+  $("teamview").innerHTML = h;
+  document.querySelectorAll("#teamview .rr .vd").forEach(v => v.title = v.textContent.trim());
+  drawLaps();
+};
+
+// ---------- lap chart
+let lapRO = null;
+const drawLaps = async () => {
+  const box = $("lapbox"); if (!box) return;
+  const t = S.teams.find(x => slug(x) === team);
+  if (!selRace || !t.races[selRace]) { box.innerHTML = ""; return; }
+  const y = YEAR;
+  if (!LAPS[y]) { box.innerHTML = `<p class="sub" style="margin-top:14px">Loading lap times…</p>`; try { LAPS[y] = await (await fetch(`data/${y}/laps.json`)).json(); } catch (e) { box.innerHTML = `<p class="sub">Lap data could not be loaded.</p>`; return; } if (!$("lapbox") || y !== YEAR) return; }
+  const r = S.races.find(x => x.id === selRace), A = t.A, B = t.B, L = LAPS[y][selRace] || {};
+  box.innerHTML = `<div class="lapctl"><h2 style="margin:0 8px 0 0">${esc(r.name)} GP: every lap</h2><button class="chip" data-mode="t" aria-pressed="${lapMode === "t"}">Raw lap times</button><button class="chip" data-mode="c" aria-pressed="${lapMode === "c"}">Fuel and tyre corrected</button></div>
+    <div class="fig"><svg id="lapsvg" role="img" aria-label="Lap times for ${esc(ln(A))} and ${esc(ln(B))}"></svg></div>
+    <div class="key"><span><i style="background:${col(A)}"></i>${esc(ln(A))}</span><span><i style="background:var(--ink);border-radius:1px;transform:rotate(45deg)"></i>${esc(ln(B))}</span><span><i style="background:var(--mute)"></i>filled = clean air</span><span><i style="border:2px solid var(--mute);background:none"></i>hollow = in traffic</span><span>× = left out of this view</span><span>grey band = safety car or VSC</span></div>`;
+  const svg = $("lapsvg");
+  const draw = () => {
+    const W = svg.clientWidth, H = svg.clientHeight, m = { l: 46, r: 10, t: 10, b: 28 }, vk = state().k;
+    if (W < 120 || H < 80) return;
+    const pts = [];
+    [[A, 0], [B, 1]].forEach(([d, i]) => { const x = L[d]; if (!x) return; x.l.forEach((lap, j) => { const f = x.f[j]; if (f & 32 || f & 16 || lap < 2) return; const y = lapMode === "c" ? x.c[j] : x.t[j]; if (y == null) return; pts.push({ d, i, lap, y, f, g: x.g[j], k: x.k[j], t: x.t[j] }); }); });
+    if (!pts.length) { svg.innerHTML = `<text x="${W / 2}" y="${H / 2}" text-anchor="middle">No racing laps to show</text>`; return; }
+    const ys = pts.filter(p => p.f & 1).map(p => p.y).sort((a, b) => a - b), base = ys.length ? ys : pts.map(p => p.y).sort((a, b) => a - b);
+    const lo = base[0] - 0.3, hi = base[Math.floor(base.length * 0.97)] + 0.8;
+    const X = l => m.l + (l - 1) / (r.laps - 1) * (W - m.l - m.r), Y = v => m.t + (hi - Math.min(hi, Math.max(lo, v))) / (hi - lo) * (H - m.t - m.b);
+    let h = "";
+    const neut = new Set(); [A, B].forEach(d => { const x = L[d]; if (x) x.l.forEach((lap, j) => { if (x.f[j] & 16) neut.add(lap); }); });
+    [...neut].forEach(l => { h += `<rect x="${X(l - 0.5)}" y="${m.t}" width="${X(l + 0.5) - X(l - 0.5)}" height="${H - m.t - m.b}" fill="var(--line)" opacity=".7"/>`; });
+    const step = (hi - lo) > 6 ? 2 : (hi - lo) > 3 ? 1 : 0.5;
+    for (let v = Math.ceil(lo / step) * step; v < hi; v += step) h += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${m.l - 6}" y="${Y(v) + 4}" text-anchor="end">${Math.floor(v / 60)}:${(v % 60).toFixed(1).padStart(4, "0")}</text>`;
+    const tick = W < 520 ? 20 : 10; for (let l = tick; l <= r.laps; l += tick) h += `<text x="${X(l)}" y="${H - 8}" text-anchor="middle">${l}</text>`;
+    h += `<text x="${m.l}" y="${H - 8}" text-anchor="start">Lap</text>`;
+    pts.forEach((p, n) => {
+      const x = X(p.lap + (p.i ? 0.12 : -0.12)), y = Y(p.y), c = p.i ? "var(--ink)" : col(A), counted = vk === "raw" ? !!(p.f & 9) : vk === "fix" ? (p.f & 1) && !(p.f & 4) : !!(p.f & 1), clean = p.f & 2;
+      if (!counted) h += `<path d="M${x - 3},${y - 3}L${x + 3},${y + 3}M${x - 3},${y + 3}L${x + 3},${y - 3}" stroke="${c}" stroke-width="1.5" opacity=".6" data-n="${n}"/>`;
+      else if (p.i) h += `<rect x="${x - 3.6}" y="${y - 3.6}" width="7.2" height="7.2" transform="rotate(45 ${x} ${y})" fill="${clean ? c : "var(--bg)"}" stroke="${c}" stroke-width="1.6" data-n="${n}"/>`;
+      else h += `<circle cx="${x}" cy="${y}" r="4.2" fill="${clean ? c : "var(--bg)"}" stroke="${c}" stroke-width="1.6" data-n="${n}"/>`;
+    });
+    svg.innerHTML = h; svg._pts = pts;
+  };
+  if (lapRO) lapRO.disconnect();
+  lapRO = new ResizeObserver(draw); lapRO.observe(svg);
+  const tip = $("tip"), TY = { S: "soft", M: "medium", H: "hard", I: "intermediate", W: "wet" };
+  svg.onmousemove = e => { const n = e.target.dataset && e.target.dataset.n; if (n == null) { tip.style.opacity = 0; return; } const p = svg._pts[n];
+    tip.innerHTML = `<b>${esc(ln(p.d))}</b>, lap ${p.lap}<br>${Math.floor(p.t / 60)}:${(p.t % 60).toFixed(3).padStart(6, "0")} on ${TY[p.k] || "?"}s<br>${p.g == null ? "" : p.g >= 99 ? "Nobody ahead" : "Closest car ahead: " + p.g.toFixed(1) + " s"}${p.f & 4 ? "<br>Damage or car problem" : p.f & 8 ? "<br>Well off the pace, treated as an outlier" : ""}`;
+    tip.style.left = Math.min(window.scrollX + e.clientX + 12, window.scrollX + document.documentElement.clientWidth - 240) + "px"; tip.style.top = (window.scrollY + e.clientY + 12) + "px"; tip.style.opacity = 1; };
+  svg.onmouseleave = () => tip.style.opacity = 0;
+};
+
+// ---------- nav
+const render = () => {
+  CATS.forEach(c => $("c-" + c.id).setAttribute("aria-selected", c.id === cat));
+  document.querySelectorAll("#teams .chip").forEach(b => b.setAttribute("aria-pressed", (b.dataset.team || "") === (team || "")));
+  $("overview").hidden = !!team; $("teamview").hidden = !team;
+  setHead(); lockHead();
+  if (team) drawTeam(); else { drawBoard(); drawTiles(); drawField(); }
+};
+let rsz; window.addEventListener("resize", () => { clearTimeout(rsz); rsz = setTimeout(() => S && lockHead(), 120); });
+if (document.fonts) document.fonts.ready.then(() => S && lockHead());
+const loadYear = async y => {
+  if (!SUMS[y]) { const r = await fetch(`data/${y}/summary.json`); if (!r.ok) throw new Error("no data for " + y); SUMS[y] = await r.json(); SUMS[y].meanRef = SUMS[y].races.reduce((a, r) => a + r.ref, 0) / SUMS[y].races.length; }
+  if (YEAR === y && S) return;
+  YEAR = y; S = SUMS[y];
+  document.title = `F1 ${y} Race Pace`;
+  $("teams").innerHTML = `<button class="chip" data-team="">All teams</button>` + S.teams.map(t => `<button class="chip" data-team="${slug(t)}"><span class="dot" style="--c:${col(t.A)}"></span>${esc(chipName(t))}</button>`).join("");
+  const fr = S.races[0].name, lr = S.races[S.races.length - 1].name;
+  $("scope").textContent = `${y}: ${S.races.length} Grands Prix, ${fr} to ${lr}`;
+  $("oddsNote").textContent = (S.oddsSource || "") + "; when no price separated them, the better championship finish the year before";
+  buildBoard(); drawDirty();
+  if (window.siteNavSetYear) window.siteNavSetYear(y);
+};
+// keep the same team when switching season: same pairing slug, else the team's main pairing, else the overview
+const keepTeam = (t, y) => { if (!t) return null; const T = SUMS[y].teams; if (T.some(x => x.slug === t)) return t; const line = t.split("-").slice(0, -2).join("-") || t; const m = T.find(x => x.line === line || x.slug === line); return m ? m.slug : null; };
+const go = async (c, t, keepRace, y) => {
+  y = y || YEAR;
+  try { await loadYear(y); } catch (e) { $("lede").textContent = "No data for " + y + "."; return; }
+  if (t) t = keepTeam(t, y);
+  cat = c; if (t !== team && !keepRace) selRace = null; team = t || null;
+  if (selRace && !S.races.some(r => r.id === selRace)) selRace = null;
+  const h = [YEAR, cat, team].filter(Boolean).join("/"); try { history.replaceState(null, "", "#" + h); } catch (e) { location.hash = h; }
+  render(); if (t && !keepRace) window.scrollTo({ top: 0 });
+};
+window.onSiteYear = y => go(cat, team, true, y);
+const fromHash = () => { const p = location.hash.slice(1).split("/"); let y = +p[0], c = p[1], t = p[2];
+  if (!YEARS.includes(y)) { y = YEAR || YEARS[YEARS.length - 1]; c = p[0]; t = p[1]; }      // tolerate old #clean-mercedes style links
+  if (c && c.includes("-") && !t) { const i = c.indexOf("-"); t = c.slice(i + 1); c = c.slice(0, i); }
+  go(CATS.some(x => x.id === c) ? c : cat, t || null, false, y); };
+const start = async () => {
+  try { ALL = await (await fetch("data/allyears.json")).json(); YEARS = ALL.seasons; } catch (e) { $("lede").textContent = "The data files could not be loaded."; return; }
+  $("cats").innerHTML = CATS.map(c => `<button class="tab" role="tab" id="c-${c.id}" data-cat="${c.id}" aria-selected="false">${esc(c.label)}</button>`).join("");
+  $("cats").addEventListener("click", e => { const b = e.target.closest(".tab"); if (b) go(b.dataset.cat, team, true); });
+  $("teams").addEventListener("click", e => { const b = e.target.closest(".chip"); if (b) go(cat, b.dataset.team || null); });
+  $("board").addEventListener("click", e => { const b = e.target.closest(".h2h"); if (b) go(cat, b.dataset.team); });
+  $("teamview").addEventListener("click", e => {
+    const g = e.target.closest("[data-go]"); if (g) return g.dataset.go[0] === "y" ? go(cat, team, true, +g.dataset.go.slice(1)) : go(g.dataset.go, team, true);
+    const m = e.target.closest("[data-mode]"); if (m) { lapMode = m.dataset.mode; return drawLaps(); }
+    const r = e.target.closest("[data-race]"); if (r) { selRace = selRace === r.dataset.race ? null : r.dataset.race; document.querySelectorAll(".rr").forEach(x => x.classList.toggle("on", x.dataset.race === selRace)); drawLaps().then(() => { const b = $("lapbox"); if (selRace && b) b.scrollIntoView({ block: "nearest", behavior: "smooth" }); }); }
+  });
+  window.addEventListener("hashchange", fromHash); fromHash();
+};
+start();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>F1 bad luck standings</title>
+<link href="https://fonts.googleapis.com/css2?family=Titillium+Web:wght@400;600;900&display=swap" rel="stylesheet">
+<style>:root{color-scheme:light dark}body{margin:0;font:16px/1.5 "Titillium Web",system-ui,sans-serif;background:light-dark(#fff,#15151e);color:light-dark(#15151e,#f3f3f5)}
+main{max-width:760px;margin:0 auto;padding:48px max(4vw,16px)}h1{font-weight:900;font-size:clamp(26px,4vw,40px);line-height:1.1;margin:0 0 12px}a{color:inherit}</style></head><body>
+<link rel="stylesheet" href="../assets/nav.css">
+<div id="sitenav"></div>
+<script>window.SITE_PAGE = { section: "luck", year: 2026 };</script>
+<script src="../assets/nav.js"></script>
+<main><h1>No points &amp; luck page for <span id="y">this season</span> yet</h1>
+<p>The bad-luck recount is built by hand from race reports, so it exists for 2025 and 2026 so far.</p>
+<p><a id="pace" href="../pace/">See race pace for this season</a> or pick another season above.</p></main>
+<script>const y = +location.hash.slice(1) || 2026; document.getElementById("y").textContent = y; document.getElementById("pace").href = "../pace/#" + y; window.siteNavSetYear && window.siteNavSetYear(y);</script>
+</body></html>
