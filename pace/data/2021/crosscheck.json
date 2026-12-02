@@ -1,0 +1,167 @@
+{
+ "year": 2021,
+ "races": {
+  "Bahrain Grand Prix": {
+   "official": [
+    "GAS: archive P16, official P17"
+   ],
+   "qualiFromOfficial": false
+  },
+  "Emilia Romagna Grand Prix": {
+   "official": [
+    "GAS: archive P8, official P7",
+    "STR: archive P7, official P8",
+    "OCO: archive P10, official P9",
+    "ALO: archive P11, official P10",
+    "PER: archive P12, official P11",
+    "TSU: archive P13, official P12",
+    "RAI: archive P9, official P13",
+    "VET: archive P14, official P15"
+   ],
+   "qualiFromOfficial": false
+  },
+  "Portuguese Grand Prix": {
+   "official": [],
+   "qualiFromOfficial": false
+  },
+  "Spanish Grand Prix": {
+   "official": [],
+   "qualiFromOfficial": false
+  },
+  "Monaco Grand Prix": {
+   "official": [],
+   "qualiFromOfficial": false
+  },
+  "Azerbaijan Grand Prix": {
+   "official": [
+    "MSC: archive P14, official P13",
+    "MAZ: archive P15, official P14",
+    "HAM: archive P16, official P15",
+    "LAT: archive P13, official P16"
+   ],
+   "qualiFromOfficial": false
+  },
+  "French Grand Prix": {
+   "official": [],
+   "qualiFromOfficial": false
+  },
+  "Styrian Grand Prix": {
+   "official": [],
+   "qualiFromOfficial": false
+  },
+  "Austrian Grand Prix": {
+   "official": [
+    "SAI: archive P6, official P5",
+    "PER: archive P5, official P6",
+    "RAI: archive P16, official P15",
+    "LAT: archive P15, official P16"
+   ],
+   "qualiFromOfficial": false
+  },
+  "British Grand Prix": {
+   "official": [],
+   "qualiFromOfficial": false
+  },
+  "Hungarian Grand Prix": {
+   "official": [
+    "HAM: archive P3, official P2",
+    "SAI: archive P4, official P3",
+    "ALO: archive P5, official P4",
+    "GAS: archive P6, official P5",
+    "TSU: archive P7, official P6",
+    "LAT: archive P8, official P7",
+    "RUS: archive P9, official P8",
+    "VER: archive P10, official P9",
+    "RAI: archive P11, official P10",
+    "RIC: archive P12, official P11",
+    "MSC: archive P13, official P12",
+    "GIO: archive P14, official P13",
+    "VET: disqualified (archive shows P2)"
+   ],
+   "qualiFromOfficial": false
+  },
+  "Belgian Grand Prix": {
+   "official": [
+    "VER: archive 3 laps, official 1",
+    "RUS: archive 3 laps, official 1",
+    "HAM: archive 3 laps, official 1",
+    "RIC: archive 3 laps, official 1",
+    "VET: archive 3 laps, official 1",
+    "GAS: archive 3 laps, official 1",
+    "OCO: archive 3 laps, official 1",
+    "LEC: archive 3 laps, official 1",
+    "LAT: archive 3 laps, official 1",
+    "SAI: archive 3 laps, official 1",
+    "ALO: archive 3 laps, official 1",
+    "BOT: archive 3 laps, official 1",
+    "GIO: archive 3 laps, official 1",
+    "NOR: archive 3 laps, official 1",
+    "TSU: archive 3 laps, official 1",
+    "MSC: archive 3 laps, official 1",
+    "MAZ: archive 3 laps, official 1",
+    "RAI: archive P19, official P18",
+    "RAI: archive 3 laps, official 1",
+    "PER: archive P20, official P19",
+    "PER: archive 3 laps, official 1",
+    "STR: archive P18, official P20",
+    "STR: archive 3 laps, official 1"
+   ],
+   "qualiFromOfficial": false
+  },
+  "Dutch Grand Prix": {
+   "official": [],
+   "qualiFromOfficial": false
+  },
+  "Italian Grand Prix": {
+   "official": [
+    "BOT: archive P4, official P3",
+    "LEC: archive P5, official P4",
+    "PER: archive P3, official P5"
+   ],
+   "qualiFromOfficial": false
+  },
+  "Russian Grand Prix": {
+   "official": [
+    "LAT: archive P17, official P19"
+   ],
+   "qualiFromOfficial": false
+  },
+  "Turkish Grand Prix": {
+   "official": [],
+   "qualiFromOfficial": false
+  },
+  "United States Grand Prix": {
+   "official": [],
+   "qualiFromOfficial": false
+  },
+  "Mexico City Grand Prix": {
+   "official": [],
+   "qualiFromOfficial": false
+  },
+  "São Paulo Grand Prix": {
+   "official": [],
+   "qualiFromOfficial": false
+  },
+  "Qatar Grand Prix": {
+   "official": [],
+   "qualiFromOfficial": false
+  },
+  "Saudi Arabian Grand Prix": {
+   "official": [
+    "ALO: archive P14, official P13",
+    "TSU: archive P13, official P14"
+   ],
+   "qualiFromOfficial": false
+  },
+  "Abu Dhabi Grand Prix": {
+   "official": [
+    "PER: archive P3, official P15",
+    "MAZ: in official results, missing from the archive"
+   ],
+   "qualiFromOfficial": false
+  }
+ },
+ "notes": [
+  "OpenF1 has no data before 2023; tyre data is the archive's only"
+ ]
+}

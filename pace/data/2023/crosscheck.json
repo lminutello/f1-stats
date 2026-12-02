@@ -1,0 +1,290 @@
+{
+ "year": 2023,
+ "races": {
+  "Bahrain Grand Prix": {
+   "official": [],
+   "qualiFromOfficial": false,
+   "stints": {
+    "compoundMismatches": 0,
+    "archiveMissingCompound": 0
+   }
+  },
+  "Saudi Arabian Grand Prix": {
+   "official": [],
+   "qualiFromOfficial": false,
+   "stints": {
+    "compoundMismatches": 0,
+    "archiveMissingCompound": 0
+   }
+  },
+  "Australian Grand Prix": {
+   "official": [
+    "STR: archive P5, official P4",
+    "PER: archive P6, official P5",
+    "NOR: archive P7, official P6",
+    "HUL: archive P8, official P7",
+    "PIA: archive P9, official P8",
+    "ZHO: archive P10, official P9",
+    "TSU: archive P11, official P10",
+    "BOT: archive P12, official P11",
+    "SAI: archive P4, official P12",
+    "GAS: archive PNone, official P13",
+    "OCO: archive PNone, official P14",
+    "DEV: archive PNone, official P15",
+    "SAR: archive PNone, official P16",
+    "MAG: archive PNone, official P17"
+   ],
+   "qualiFromOfficial": false,
+   "stints": {
+    "compoundMismatches": 216,
+    "archiveMissingCompound": 0
+   }
+  },
+  "Azerbaijan Grand Prix": {
+   "official": [],
+   "qualiFromOfficial": false,
+   "stints": {
+    "compoundMismatches": 0,
+    "archiveMissingCompound": 0
+   }
+  },
+  "Miami Grand Prix": {
+   "official": [],
+   "qualiFromOfficial": false,
+   "stints": {
+    "compoundMismatches": 0,
+    "archiveMissingCompound": 0
+   }
+  },
+  "Monaco Grand Prix": {
+   "official": [
+    "PER: archive P17, official P16",
+    "HUL: archive P16, official P17"
+   ],
+   "qualiFromOfficial": false,
+   "stints": {
+    "compoundMismatches": 234,
+    "archiveMissingCompound": 0
+   }
+  },
+  "Spanish Grand Prix": {
+   "official": [
+    "ZHO: archive P10, official P9",
+    "GAS: archive P11, official P10",
+    "LEC: archive P12, official P11",
+    "TSU: archive P9, official P12"
+   ],
+   "qualiFromOfficial": false,
+   "stints": {
+    "compoundMismatches": 0,
+    "archiveMissingCompound": 0
+   }
+  },
+  "Canadian Grand Prix": {
+   "official": [
+    "STR: archive P10, official P9",
+    "BOT: archive P11, official P10",
+    "PIA: archive P12, official P11",
+    "GAS: archive P13, official P12",
+    "NOR: archive P9, official P13"
+   ],
+   "qualiFromOfficial": false,
+   "stints": {
+    "compoundMismatches": 55,
+    "archiveMissingCompound": 35
+   }
+  },
+  "Austrian Grand Prix": {
+   "official": [
+    "NOR: archive P5, official P4",
+    "ALO: archive P6, official P5",
+    "SAI: archive P4, official P6",
+    "RUS: archive P8, official P7",
+    "HAM: archive P7, official P8",
+    "STR: archive P10, official P9",
+    "GAS: archive P9, official P10",
+    "ZHO: archive P14, official P12",
+    "OCO: archive P12, official P14",
+    "BOT: archive P16, official P15",
+    "PIA: archive P18, official P16",
+    "DEV: archive P15, official P17",
+    "MAG: archive P19, official P18",
+    "TSU: archive P17, official P19"
+   ],
+   "qualiFromOfficial": false,
+   "stints": {
+    "compoundMismatches": 0,
+    "archiveMissingCompound": 0
+   }
+  },
+  "British Grand Prix": {
+   "official": [
+    "SAR: archive P12, official P11",
+    "BOT: archive P13, official P12",
+    "HUL: archive P14, official P13",
+    "STR: archive P11, official P14"
+   ],
+   "qualiFromOfficial": false,
+   "stints": {
+    "compoundMismatches": 0,
+    "archiveMissingCompound": 0
+   }
+  },
+  "Hungarian Grand Prix": {
+   "official": [
+    "RUS: archive P7, official P6",
+    "LEC: archive P6, official P7",
+    "SAR: archive P17, official P18"
+   ],
+   "qualiFromOfficial": false,
+   "stints": {
+    "compoundMismatches": 0,
+    "archiveMissingCompound": 0
+   }
+  },
+  "Belgian Grand Prix": {
+   "official": [],
+   "qualiFromOfficial": false,
+   "stints": {
+    "compoundMismatches": 0,
+    "archiveMissingCompound": 0
+   }
+  },
+  "Dutch Grand Prix": {
+   "official": [
+    "GAS: archive P4, official P3",
+    "PER: archive P3, official P4",
+    "LAW: archive P14, official P13",
+    "BOT: archive P16, official P14",
+    "TSU: archive P13, official P15",
+    "MAG: archive P15, official P16"
+   ],
+   "qualiFromOfficial": false,
+   "stints": {
+    "compoundMismatches": 0,
+    "archiveMissingCompound": 0
+   }
+  },
+  "Italian Grand Prix": {
+   "official": [
+    "LAW: archive P12, official P11",
+    "PIA: archive P11, official P12",
+    "HUL: archive PNone, official P17",
+    "MAG: archive PNone, official P18"
+   ],
+   "qualiFromOfficial": false,
+   "stints": {
+    "compoundMismatches": 0,
+    "archiveMissingCompound": 0
+   }
+  },
+  "Singapore Grand Prix": {
+   "official": [
+    "RUS: archive PNone, official P16",
+    "STR: in official results, missing from the archive"
+   ],
+   "qualiFromOfficial": false,
+   "stints": {
+    "compoundMismatches": 0,
+    "archiveMissingCompound": 0
+   }
+  },
+  "Japanese Grand Prix": {
+   "official": [],
+   "qualiFromOfficial": false,
+   "stints": {
+    "compoundMismatches": 0,
+    "archiveMissingCompound": 0
+   }
+  },
+  "Qatar Grand Prix": {
+   "official": [
+    "ZHO: archive P12, official P9",
+    "PER: archive P11, official P10",
+    "STR: archive P9, official P11",
+    "GAS: archive P10, official P12",
+    "SAI: in official results, missing from the archive"
+   ],
+   "qualiFromOfficial": false,
+   "stints": {
+    "compoundMismatches": 0,
+    "archiveMissingCompound": 0
+   }
+  },
+  "United States Grand Prix": {
+   "official": [
+    "NOR: archive P3, official P2",
+    "SAI: archive P4, official P3",
+    "PER: archive P5, official P4",
+    "RUS: archive P7, official P5",
+    "GAS: archive P8, official P6",
+    "STR: archive P9, official P7",
+    "TSU: archive P10, official P8",
+    "ALB: archive P11, official P9",
+    "SAR: archive P12, official P10",
+    "HUL: archive P13, official P11",
+    "BOT: archive P14, official P12",
+    "ZHO: archive P15, official P13",
+    "MAG: archive P16, official P14",
+    "RIC: archive P17, official P15",
+    "HAM: archive P2, official P19",
+    "LEC: archive P6, official P20"
+   ],
+   "qualiFromOfficial": false,
+   "stints": {
+    "compoundMismatches": 0,
+    "archiveMissingCompound": 0
+   }
+  },
+  "Mexico City Grand Prix": {
+   "official": [
+    "ZHO: archive P15, official P14",
+    "BOT: archive P14, official P15",
+    "SAR: archive P12, official P16"
+   ],
+   "qualiFromOfficial": false,
+   "stints": {
+    "compoundMismatches": 0,
+    "archiveMissingCompound": 0
+   }
+  },
+  "São Paulo Grand Prix": {
+   "official": [],
+   "qualiFromOfficial": false,
+   "stints": {
+    "compoundMismatches": 0,
+    "archiveMissingCompound": 0
+   }
+  },
+  "Las Vegas Grand Prix": {
+   "official": [
+    "OCO: archive P5, official P4",
+    "STR: archive P6, official P5",
+    "SAI: archive P7, official P6",
+    "HAM: archive P8, official P7",
+    "RUS: archive P4, official P8",
+    "TSU: archive PNone, official P18",
+    "HUL: archive PNone, official P19"
+   ],
+   "qualiFromOfficial": false,
+   "stints": {
+    "compoundMismatches": 0,
+    "archiveMissingCompound": 0
+   }
+  },
+  "Abu Dhabi Grand Prix": {
+   "official": [
+    "LEC: archive P3, official P2",
+    "RUS: archive P4, official P3",
+    "PER: archive P2, official P4",
+    "SAI: archive P15, official P18"
+   ],
+   "qualiFromOfficial": false,
+   "stints": {
+    "compoundMismatches": 0,
+    "archiveMissingCompound": 0
+   }
+  }
+ },
+ "notes": []
+}

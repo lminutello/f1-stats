@@ -1,0 +1,106 @@
+{
+ "year": 2020,
+ "races": {
+  "Austrian Grand Prix": {
+   "official": [
+    "LEC: archive P3, official P2",
+    "NOR: archive P4, official P3",
+    "HAM: archive P2, official P4",
+    "KVY: archive PNone, official P12",
+    "ALB: archive PNone, official P13"
+   ],
+   "qualiFromOfficial": false
+  },
+  "Styrian Grand Prix": {
+   "official": [],
+   "qualiFromOfficial": false
+  },
+  "Hungarian Grand Prix": {
+   "official": [
+    "SAI: archive P10, official P9",
+    "MAG: archive P9, official P10",
+    "RAI: archive P16, official P15",
+    "GRO: archive P15, official P16"
+   ],
+   "qualiFromOfficial": false
+  },
+  "British Grand Prix": {
+   "official": [
+    "RUS: archive P13, official P12",
+    "SAI: archive P14, official P13",
+    "GIO: archive P12, official P14"
+   ],
+   "qualiFromOfficial": false
+  },
+  "70th Anniversary Grand Prix": {
+   "official": [],
+   "qualiFromOfficial": false
+  },
+  "Spanish Grand Prix": {
+   "official": [
+    "STR: archive P5, official P4",
+    "PER: archive P4, official P5"
+   ],
+   "qualiFromOfficial": false
+  },
+  "Belgian Grand Prix": {
+   "official": [],
+   "qualiFromOfficial": false
+  },
+  "Italian Grand Prix": {
+   "official": [],
+   "qualiFromOfficial": false
+  },
+  "Tuscan Grand Prix": {
+   "official": [
+    "LEC: archive P9, official P8",
+    "RAI: archive P8, official P9"
+   ],
+   "qualiFromOfficial": false
+  },
+  "Russian Grand Prix": {
+   "official": [],
+   "qualiFromOfficial": false
+  },
+  "Eifel Grand Prix": {
+   "official": [],
+   "qualiFromOfficial": false
+  },
+  "Portuguese Grand Prix": {
+   "official": [
+    "MAG: archive P17, official P16",
+    "GRO: archive P16, official P17"
+   ],
+   "qualiFromOfficial": false
+  },
+  "Emilia Romagna Grand Prix": {
+   "official": [
+    "VET: archive P13, official P12",
+    "STR: archive P14, official P13",
+    "GRO: archive P12, official P14"
+   ],
+   "qualiFromOfficial": false
+  },
+  "Turkish Grand Prix": {
+   "official": [],
+   "qualiFromOfficial": false
+  },
+  "Bahrain Grand Prix": {
+   "official": [
+    "PER: archive PNone, official P18"
+   ],
+   "qualiFromOfficial": false
+  },
+  "Sakhir Grand Prix": {
+   "official": [],
+   "qualiFromOfficial": false
+  },
+  "Abu Dhabi Grand Prix": {
+   "official": [],
+   "qualiFromOfficial": false
+  }
+ },
+ "notes": [
+  "OpenF1 has no data before 2023; tyre data is the archive's only"
+ ]
+}

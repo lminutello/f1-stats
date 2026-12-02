@@ -1,0 +1,165 @@
+{
+ "year": 2022,
+ "races": {
+  "Bahrain Grand Prix": {
+   "official": [
+    "PER: archive PNone, official P18",
+    "VER: archive P13, official P19"
+   ],
+   "qualiFromOfficial": false
+  },
+  "Saudi Arabian Grand Prix": {
+   "official": [
+    "ALB: archive PNone, official P14",
+    "TSU: in official results, missing from the archive",
+    "MSC: in official results, missing from the archive"
+   ],
+   "qualiFromOfficial": false
+  },
+  "Australian Grand Prix": {
+   "official": [],
+   "qualiFromOfficial": false
+  },
+  "Emilia Romagna Grand Prix": {
+   "official": [
+    "ALB: archive P12, official P11",
+    "GAS: archive P13, official P12",
+    "HAM: archive P14, official P13",
+    "OCO: archive P11, official P14"
+   ],
+   "qualiFromOfficial": false
+  },
+  "Miami Grand Prix": {
+   "official": [
+    "OCO: archive P9, official P8",
+    "ALB: archive P10, official P9",
+    "STR: archive P12, official P10",
+    "ALO: archive P8, official P11",
+    "TSU: archive P13, official P12",
+    "RIC: archive P11, official P13",
+    "MAG: archive P15, official P16"
+   ],
+   "qualiFromOfficial": false
+  },
+  "Spanish Grand Prix": {
+   "official": [],
+   "qualiFromOfficial": false
+  },
+  "Monaco Grand Prix": {
+   "official": [
+    "BOT: archive P10, official P9",
+    "VET: archive P11, official P10",
+    "GAS: archive P12, official P11",
+    "OCO: archive P9, official P12"
+   ],
+   "qualiFromOfficial": false
+  },
+  "Azerbaijan Grand Prix": {
+   "official": [
+    "STR: archive P15, official P16"
+   ],
+   "qualiFromOfficial": false
+  },
+  "Canadian Grand Prix": {
+   "official": [
+    "BOT: archive P8, official P7",
+    "ZHO: archive P9, official P8",
+    "ALO: archive P7, official P9"
+   ],
+   "qualiFromOfficial": false
+  },
+  "British Grand Prix": {
+   "official": [],
+   "qualiFromOfficial": false
+  },
+  "Austrian Grand Prix": {
+   "official": [
+    "TSU: archive P17, official P16",
+    "VET: archive P16, official P17"
+   ],
+   "qualiFromOfficial": false
+  },
+  "French Grand Prix": {
+   "official": [
+    "ZHO: archive PNone, official P16"
+   ],
+   "qualiFromOfficial": false
+  },
+  "Hungarian Grand Prix": {
+   "official": [
+    "ZHO: archive P14, official P13",
+    "MSC: archive P15, official P14",
+    "RIC: archive P13, official P15",
+    "BOT: archive PNone, official P20"
+   ],
+   "qualiFromOfficial": false
+  },
+  "Belgian Grand Prix": {
+   "official": [
+    "ALO: archive P6, official P5",
+    "LEC: archive P5, official P6"
+   ],
+   "qualiFromOfficial": false
+  },
+  "Dutch Grand Prix": {
+   "official": [
+    "PER: archive P6, official P5",
+    "ALO: archive P7, official P6",
+    "NOR: archive P8, official P7",
+    "SAI: archive P5, official P8",
+    "MSC: archive P14, official P13",
+    "VET: archive P13, official P14"
+   ],
+   "qualiFromOfficial": false
+  },
+  "Italian Grand Prix": {
+   "official": [],
+   "qualiFromOfficial": false
+  },
+  "Singapore Grand Prix": {
+   "official": [],
+   "qualiFromOfficial": false
+  },
+  "Japanese Grand Prix": {
+   "official": [
+    "VER: archive PNone, official P1",
+    "PER: archive P3, official P2",
+    "LEC: archive P2, official P3",
+    "MSC: archive P18, official P17",
+    "GAS: archive P17, official P18"
+   ],
+   "qualiFromOfficial": false
+  },
+  "United States Grand Prix": {
+   "official": [
+    "OCO: archive P12, official P11",
+    "ZHO: archive P14, official P12",
+    "GAS: archive P11, official P14"
+   ],
+   "qualiFromOfficial": false
+  },
+  "Mexico City Grand Prix": {
+   "official": [
+    "ALO: archive PNone, official P19"
+   ],
+   "qualiFromOfficial": false
+  },
+  "São Paulo Grand Prix": {
+   "official": [
+    "ZHO: archive P13, official P12",
+    "MSC: archive P14, official P13",
+    "GAS: archive P12, official P14"
+   ],
+   "qualiFromOfficial": false
+  },
+  "Abu Dhabi Grand Prix": {
+   "official": [
+    "HAM: archive P8, official P18"
+   ],
+   "qualiFromOfficial": false
+  }
+ },
+ "notes": [
+  "OpenF1 has no data before 2023; tyre data is the archive's only"
+ ]
+}
