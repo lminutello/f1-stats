@@ -64,9 +64,14 @@ button.mini{cursor:pointer}button.mini:hover .trk{background:color-mix(in srgb,v
 .mini.on{box-shadow:inset 4px 0 0 var(--red);padding-left:10px;margin-left:-10px;width:calc(100% + 10px)}
 .ends{display:grid;grid-template-columns:11.5em minmax(0,1fr) 5.2em;gap:0 12px;font-size:13px;color:var(--mute)}.ends div{display:flex;justify-content:space-between}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px clamp(20px,4vw,48px)}
+.formsub{min-height:4.5em}@media(max-width:600px){.formsub{min-height:7.5em}}
+.who b{position:relative;width:fit-content;max-width:100%}.who.r b{margin-left:auto}.who.win b::after{position:absolute;right:-16px;top:50%;margin-top:-4px}.who.r.win b::before{position:absolute;left:-16px;top:50%;margin-top:-4px}
+#career .mini,#careerends{grid-template-columns:11.5em minmax(0,1fr) 7.5em}@media(max-width:600px){#career .mini,#careerends{grid-template-columns:7.2em minmax(0,1fr) 6.2em}}
+.allln{grid-column:1/-1;font-size:13px;color:var(--mute);margin-top:3px;line-height:1.35}
 .allyrs{margin-top:8px}.allyrs .two{gap:4px clamp(20px,4vw,48px)}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(13.5em,1fr));gap:10px;margin:18px 0 4px}
-.tile{background:var(--panel);border-radius:6px;padding:12px 14px}.tile b{display:block;font-weight:900;font-size:22px;line-height:1.1}.tile span{font-size:14px;color:var(--mute)}
+.tile{background:var(--panel);border-radius:6px;padding:12px 14px;min-height:6.4em}
+@media(min-width:601px) and (max-width:900px){.tile{min-height:8em}}.tile b{display:block;font-weight:900;font-size:22px;line-height:1.1}.tile span{font-size:14px;color:var(--mute)}
 /* race rows */
 .rr{display:grid;grid-template-columns:6.4em minmax(0,1fr) 4.6em minmax(0,13em);gap:0 12px;align-items:center;padding:5px 0;border-top:1px solid var(--line);width:100%;background:none;border-inline:0;border-bottom:0;color:inherit;font:inherit;text-align:left;cursor:pointer}
 .rr:hover .trk,.rr.on .trk{background:color-mix(in srgb,var(--c) 16%,var(--panel))}
@@ -90,7 +95,7 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{border-top:1px solid var
 details{border-top:1px solid var(--line);padding:12px 0;margin-bottom:40px}summary{cursor:pointer;font-weight:700}details p{color:var(--mute);font-size:15px;max-width:84ch}
 [hidden]{display:none!important}
 @media(max-width:820px){.types .mini .lbl small{min-height:3.75em}.two{grid-template-columns:minmax(0,1fr)}.cols2{columns:1}.rr,.ends.r4{grid-template-columns:5.2em minmax(0,1fr) 4.4em}.ends.r4>span:last-child{display:none}.rr .vd{grid-column:1/-1;margin-bottom:2px}}
-@media(max-width:600px){.h2h,.h2h.big,.axis{grid-template-columns:minmax(0,1fr) minmax(0,1fr);--nw:auto}.h2h .trk{grid-column:1/-1;grid-row:2;margin-top:24px}.h2h .who.r{grid-column:2;grid-row:1}.h2h .take{grid-row:3}.axis div{grid-column:1/-1}.axis span:empty,#scaleNote{display:none}
+@media(max-width:600px){.h2h,.h2h.big,.axis{grid-template-columns:minmax(0,1fr) minmax(0,1fr);--nw:auto}.h2h .trk{grid-column:1/-1;grid-row:2;margin-top:24px}.h2h .who.r{grid-column:2;grid-row:1}.h2h .take{grid-row:3}.h2h .allln{grid-row:4}.axis div{grid-column:1/-1}.axis span:empty,#scaleNote{display:none}
 .mini,.ends{grid-template-columns:7.2em minmax(0,1fr) 4.4em;gap:0 8px}.types .mini .lbl small{min-height:3.75em}.mini .lbl{font-size:14px}.fig{height:280px}}
 @media(prefers-reduced-motion:reduce){.trk *{transition:none!important}}
 </style>
@@ -115,6 +120,12 @@ details{border-top:1px solid var(--line);padding:12px 0;margin-bottom:40px}summa
       <div id="board"></div>
       <p class="sub" style="margin-top:10px">The driver on the left is the one bookmakers rated the better title bet before the season (<span id="oddsNote"></span>). The marker slides toward the quicker driver; the number is his lap-time advantage. Thin line = ±1 standard error. Dashed line = where the marker sits on raw race pace. Select a team for the full breakdown.</p>
       <div class="tiles" id="tiles"></div>
+    </section>
+    <section>
+      <h2>Team-mate record, all seasons together</h2>
+      <p class="sub" id="careersub"></p>
+      <div class="ends" id="careerends"><span></span><div><span>← quicker than team-mates</span><span>slower →</span></div><span></span></div>
+      <div id="career"></div>
     </section>
     <div class="two">
       <section id="fieldsec"><h2 id="fieldh">Pace against the fastest car</h2><p class="sub" id="fieldsub"></p><div id="field"></div></section>
@@ -189,11 +200,20 @@ const mini = (label, small, s, A, B, o = {}) => {
 const ends = (A, B) => `<div class="ends"><span></span><div><span>← ${esc(ln(A))}</span><span>${esc(ln(B))} →</span></div><span></span></div>`;
 
 // ---------- overview
+// all seasons together, one line per pairing; always clean air (or corrected pace) so it never changes with the tab
+const pairLine = t => {
+  const A = t.A, B = t.B, P = ALL && ALL.pairs[[A, B].sort().join("-")]; if (!P) return "";
+  const span = ALL.seasons[0] + "–" + ALL.seasons[ALL.seasons.length - 1];
+  if (P.years.length < 2) return `All seasons: team-mates only in ${P.years[0]} in the ${span} data.`;
+  const k = P.all.clean ? "clean" : "all", a = P.all[k], flip = A > B ? -1 : 1, m = a.m * flip, w = flip > 0 ? [a.wA, a.wB] : [a.wB, a.wA];
+  const who = Math.abs(m) < a.se ? `too close to call (${pc(m)})` : `${ln(m > 0 ? A : B)} ${pc(m)} quicker ${k === "clean" ? "in clean air" : "on corrected pace"}`;
+  return `All seasons (${P.years[0]}–${P.years[P.years.length - 1]}, ${P.races} races): ${who}, ${ln(A)} ahead in ${w[0]}, ${ln(B)} in ${w[1]}.`;
+};
 const buildBoard = () => {
   $("board").innerHTML = S.teams.map((t, i) => `<button class="h2h" data-team="${slug(t)}" style="--c:${col(t.A)}" id="row${i}">
     <span class="who l"><b>${esc(ln(t.A))}</b><small></small></span>
     <div class="trk"><i class="fill"></i><i class="mid"></i><i class="wh"></i><i class="ghost"></i><i class="knob"></i><span class="lab"></span></div>
-    <span class="who r"><b>${esc(ln(t.B))}</b><small></small></span><span class="take">${esc(t.take || "")}</span></button>`).join("");
+    <span class="who r"><b>${esc(ln(t.B))}</b><small></small></span><span class="take">${esc(t.take || "")}</span><span class="allln">${esc(pairLine(t))}</span></button>`).join("");
   $("scaleNote").textContent = `scale ±${SCALE.toFixed(1)}% of lap time`;
 };
 const drawBoard = () => {
@@ -233,14 +253,16 @@ const head = (c, ts) => {
     (s ? `${YEAR}: about ${secs(s.m)} s a lap, from ${s.n} races; ${ln(A)} quicker in ${s.wA}, ${ln(B)} in ${s.wB}. ` : "") + lede(c)];
 };
 // reserve the height of the tallest title and subtitle this page can show, so switching tabs never moves anything
-const lockHead = () => {
+let lockH = [0, 0], lockYear = null;
+const lockHead = (fresh = false) => {
+  if (lockYear !== YEAR) { fresh = true; lockYear = YEAR; }
   const h1 = $("title"), le = $("lede"), probe = h1.parentNode;
   const ph = h1.cloneNode(), pl = le.cloneNode();
   [ph, pl].forEach(el => { el.removeAttribute("id"); el.style.cssText = "position:absolute;visibility:hidden;left:0;right:0;min-height:0"; });
   probe.style.position = "relative"; probe.append(ph, pl);
-  let mh = 0, ml = 0;
-  CATS.forEach(c => { const [a, b] = head(c, team); ph.textContent = a; pl.textContent = b; mh = Math.max(mh, Math.ceil(ph.getBoundingClientRect().height)); ml = Math.max(ml, Math.ceil(pl.getBoundingClientRect().height)); });
-  ph.remove(); pl.remove();
+  let [mh, ml] = fresh ? [0, 0] : lockH;
+  for (const ts of [null, ...S.teams.map(t => t.slug)]) CATS.forEach(c => { const [a, b] = head(c, ts); ph.textContent = a; pl.textContent = b; mh = Math.max(mh, Math.ceil(ph.getBoundingClientRect().height)); ml = Math.max(ml, Math.ceil(pl.getBoundingClientRect().height)); });
+  ph.remove(); pl.remove(); lockH = [mh, ml];
   h1.style.minHeight = mh + "px"; le.style.minHeight = ml + "px";
 };
 const setHead = () => { const [a, b] = head(state(), team); $("title").textContent = a; $("lede").textContent = b; };
@@ -262,14 +284,26 @@ const drawTiles = () => {
     tiles.push([`${Math.max(one.season[k].wA, one.season[k].wB)}–${Math.min(one.season[k].wA, one.season[k].wB)}`, `Most one-sided: ${fast(one)} against ${slow(one)}`]);
   }
   const p = S.pred[k];
-  if (p && k !== "quali") tiles.push([Math.round(p.signLT * 100) + "%", `of races where season form picked the quicker team-mate (that weekend's qualifying: ${Math.round(p.signQ * 100)}%)`]);
+  const pc_ = S.pred.clean;
+  if (k === "quali" && pc_) tiles.push([Math.round(pc_.signQ * 100) + "%", "of races where the quicker qualifier was also quicker on clean-air race pace"]);
+  else if (p) tiles.push([Math.round(p.signLT * 100) + "%", `of races where season form picked the quicker team-mate (that weekend's qualifying: ${Math.round(p.signQ * 100)}%)`]);
   $("tiles").innerHTML = tiles.map(([b, s]) => `<div class="tile"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join("");
 };
+const drawCareer = () => {
+  const c = state(), k = c.k, span = ALL.seasons[0] + "–" + ALL.seasons[ALL.seasons.length - 1];
+  const grid = [...new Set(S.teams.flatMap(t => [t.A, t.B]))].filter(d => ALL.drivers[d]);
+  $("careersub").textContent = `Every race each of this season's drivers shared a car with a team-mate in ${span}, all team-mates pooled, ${c.label.toLowerCase()}. Beating weak team-mates looks the same as beating strong ones, so read it with the names listed.`;
+  const rows = grid.map(d => [d, ALL.drivers[d].all[k]]).sort((a, b) => (b[1] ? b[1].m : -9) - (a[1] ? a[1].m : -9));
+  $("career").innerHTML = rows.map(([d, a]) => { const D = ALL.drivers[d], mates = D.mates.map(m => (ALL.names[m] || {}).ln || m);
+    const yrs = D.years.length > 1 ? `${D.years[0]}–${String(D.years[D.years.length - 1]).slice(2)}` : String(D.years[0]);
+    return `<div class="mini" style="--c:${col(d)}"><span class="lbl">${esc(ln(d))}<small>${yrs} · v ${esc(mates.join(", "))}</small></span>${track(a ? a.m : null, { se: a && a.se })}` +
+      `<span class="v">${a ? pc(a.m) : "–"}<small>${a ? `${a.m > 0 ? "quicker" : "slower"}, ${a.wA}–${a.wB}` : "no data"}</small></span></div>`; }).join("");
+};
 const drawField = () => {
-  const k = state().k; $("fieldsec").hidden = k === "quali";
-  const fk = k === "raw" ? "all" : k;
+  const k = state().k;
+  const fk = k === "raw" ? "all" : k === "quali" ? "clean" : k;
   $("fieldh").textContent = "Pace against the fastest car";
-  $("fieldsub").textContent = `Average gap to the quickest driver in each race, ${fk === "all" ? "fuel and tyre corrected" : fk === "clean" ? "clean-air laps" : "clean-air laps, damage removed"}${k === "raw" ? " (raw times can't be compared across cars on different laps)" : ""}. Drivers with 10 or more races.`;
+  $("fieldsub").textContent = `Average gap to the quickest driver in each race, ${fk === "all" ? "fuel and tyre corrected" : fk === "clean" ? "clean-air laps" : "clean-air laps, damage removed"}${k === "raw" ? " (raw times can't be compared across cars on different laps)" : k === "quali" ? " (race pace; this chart has no qualifying version)" : ""}. Drivers with 10 or more races.`;
   const rows = Object.entries(S.field).filter(([d, f]) => f[fk] && f[fk].n >= 10).map(([d, f]) => [d, f[fk].m]).sort((a, b) => a[1] - b[1]);
   const mx = Math.max(...rows.map(r => r[1]));
   $("field").innerHTML = rows.map(([d, m]) => `<div class="fb" style="--c:${col(d)}"><span>${esc(ln(d))}</span><span><i style="width:${Math.max(1, m / mx * 100)}%"></i></span><span class="v">+${m.toFixed(2)}%</span></div>`).join("");
@@ -295,8 +329,10 @@ const allSeasons = t => {
   const yrs = P.years, k = state().k, span = ALL.seasons[0] + "–" + ALL.seasons[ALL.seasons.length - 1];
   const sub = yrs.length > 1 ? `${ln(A)} and ${ln(B)} shared a garage in ${yrs.join(", ")}: ${P.races} races at ${P.teams.map(x => TEAMNAME[x] || x).join(" / ")}. Every race pooled.`
     : `${ln(A)} and ${ln(B)} were team-mates only in ${yrs[0]} in the ${span} data, so this matches the season.`;
-  return `<section class="allyrs" style="--c:${col(A)}"><h2>All seasons together</h2><p class="sub">${esc(sub)}</p><div class="two"><div>${ends(A, B)}` +
-    CATS.map(x => { const a = fl(P.all[x.k]); return mini(x.label, a ? `${a.n} races, ${a.wA}–${a.wB}` : "", a, A, B, { on: x.id === cat }); }).join("") +
+  const rec = d => { const D = ALL.drivers[d], a = D && (D.all.clean || D.all.all); return a ? `${ln(d)} ${a.m > 0 ? "−" : "+"}${pc(a.m)} (${a.n} races v ${D.mates.length} team-mate${D.mates.length > 1 ? "s" : ""})` : ""; };
+  const recLine = `Against every team-mate they've had, in clean air: ${[rec(A), rec(B)].filter(Boolean).join("; ")}.`;
+  return `<section class="allyrs" style="--c:${col(A)}"><h2>All seasons together</h2><p class="sub">${esc(sub)} ${esc(recLine)}</p><div class="two"><div>${ends(A, B)}` +
+    CATS.map(x => { const a = fl(P.all[x.k]); return mini(x.label, a ? `${a.n} races, ${a.wA}–${a.wB}` : "no comparable laps", a, A, B, { on: x.id === cat }); }).join("") +
     `</div><div><p class="sub" style="margin:0 0 4px">Each season in the view selected above</p>${ends(A, B)}` + yrs.map(y => { const v = P.byYear[y] && P.byYear[y][k]; const a = v == null ? null : { m: v * flip, se: 0, n: 0 };
       return mini(String(y), y === YEAR ? "this season" : "select to open", a, A, B, { on: y === YEAR, go: y === YEAR ? null : "y" + y }); }).join("") +
     `</div></div></section>`;
@@ -311,7 +347,7 @@ const drawTeam = () => {
     <span class="who r${s && s.m < 0 && !close(s) ? " win" : ""}"><b>${esc(ln(B))}</b><small>${odd(B) ? esc(odd(B)) + " pre-season" : "no separating price"} · scale ±${SCALE.toFixed(1)}%</small></span></div><p class="takeaway">${esc(t.take || "")}</p></section>`;
   // five ways + track types
   h += `<div class="two" style="--c:${col(A)}"><section><h2>Same pair, measured five ways</h2><p class="sub">Each filter removes one more thing that isn't the driver. Select a row to switch view.</p>${ends(A, B)}` +
-    CATS.map(x => mini(x.label, t.season[x.k] ? `${t.season[x.k].n} races, ${t.season[x.k].wA}–${t.season[x.k].wB}` : "", t.season[x.k], A, B, { on: x.id === cat, go: x.id })).join("") + `</section>`;
+    CATS.map(x => mini(x.label, t.season[x.k] ? `${t.season[x.k].n} races, ${t.season[x.k].wA}–${t.season[x.k].wB}` : "no comparable laps", t.season[x.k], A, B, { on: x.id === cat, go: x.id })).join("") + `</section>`;
   h += `<section class="types"><h2>By type of track</h2><p class="sub">Does the gap change with the circuit? Notes compare each type with this pair's season average in the current view.</p>${ends(A, B)}` +
     Object.entries(S.types).map(([ty, name]) => {
       const x = t.types[k][ty], circuits = R.filter(r => r.type === ty && t.races[r.id] && t.races[r.id][k]).map(r => r.id).join(" ");
@@ -324,7 +360,7 @@ const drawTeam = () => {
   const fm = t.form[k] || {}, withF = R.filter(r => fm[r.id] && t.races[r.id] && t.races[r.id][k]);
   const hits = withF.filter(r => Math.sign(fm[r.id][2]) === Math.sign(t.races[r.id][k][0])).length;
   const mae = withF.length ? withF.reduce((a, r) => a + Math.abs(fm[r.id][3]), 0) / withF.length : 0;
-  h += `<section style="--c:${col(A)}"><h2>Race by race, against form</h2><p class="sub">Bar = the gap in that race. Triangle = what form predicted (half season-to-date, half last three races).${withF.length ? ` Form picked the quicker driver in ${hits} of ${withF.length} races and missed the size by ${mae.toFixed(2)}% on average.` : ""} Select a race to see its laps.</p>
+  h += `<section style="--c:${col(A)}"><h2>Race by race, against form</h2><p class="sub formsub">Bar = the gap in that race. Triangle = what form predicted (half season-to-date, half last three races).${withF.length ? ` Form picked the quicker driver in ${hits} of ${withF.length} races and missed the size by ${mae.toFixed(2)}% on average.` : " Not enough races in this view yet to test how well form predicted the gap."} Select a race to see its laps.</p>
     <div class="ends r4"><span></span><div><span>← ${esc(ln(A))}</span><span>${esc(ln(B))} →</span></div><span></span><span></span></div>`;
   R.forEach(r => {
     const row = t.races[r.id], d = row && row[k], f = fm[r.id];
@@ -409,10 +445,10 @@ const render = () => {
   document.querySelectorAll("#teams .chip").forEach(b => b.setAttribute("aria-pressed", (b.dataset.team || "") === (team || "")));
   $("overview").hidden = !!team; $("teamview").hidden = !team;
   setHead(); lockHead();
-  if (team) drawTeam(); else { drawBoard(); drawTiles(); drawField(); }
+  if (team) drawTeam(); else { drawBoard(); drawTiles(); drawCareer(); drawField(); }
 };
-let rsz; window.addEventListener("resize", () => { clearTimeout(rsz); rsz = setTimeout(() => S && lockHead(), 120); });
-if (document.fonts) document.fonts.ready.then(() => S && lockHead());
+let rsz; window.addEventListener("resize", () => { clearTimeout(rsz); rsz = setTimeout(() => S && lockHead(true), 120); });
+if (document.fonts) document.fonts.ready.then(() => S && lockHead(true));
 const loadYear = async y => {
   if (!SUMS[y]) { const r = await fetch(`data/${y}/summary.json`); if (!r.ok) throw new Error("no data for " + y); SUMS[y] = await r.json(); SUMS[y].meanRef = SUMS[y].races.reduce((a, r) => a + r.ref, 0) / SUMS[y].races.length; }
   if (YEAR === y && S) return;
