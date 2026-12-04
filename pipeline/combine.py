@@ -15,9 +15,11 @@ rows = collections.defaultdict(lambda: collections.defaultdict(list))   # key ->
 drows = collections.defaultdict(lambda: collections.defaultdict(list))  # driver -> cat -> [(pct, se)], positive = this driver quicker than his team-mate
 dmeta = collections.defaultdict(lambda: {"years": set(), "mates": set(), "teams": set()})
 names = {}
+legacy = set()
 meta = collections.defaultdict(lambda: {"years": set(), "teams": set(), "races": 0, "byYear": collections.defaultdict(lambda: collections.defaultdict(list))})
 for f in files:
     S = json.load(open(f)); y = S["year"]
+    if S.get("legacy"): legacy.add(y)
     for c, d in S["drivers"].items(): names[c] = {"fn": d.get("fn", ""), "ln": d.get("ln", c), "tc": d.get("tc", "888888"), "last": y}
     for t in S["teams"]:
         for rid, r in t["races"].items():
@@ -39,6 +41,6 @@ for key, cats in rows.items():
                 "byYear": {str(y): {c: (agg(v)["m"] if v else None) for c, v in cs.items()} for y, cs in sorted(m["byYear"].items())}}
 drv = {d: {"years": sorted(dmeta[d]["years"]), "mates": sorted(dmeta[d]["mates"]), "teams": sorted(dmeta[d]["teams"]),
           "all": {c: agg(cs.get(c, [])) for c in CATS}} for d, cs in drows.items()}
-json.dump({"pairs": res, "drivers": drv, "names": names, "seasons": sorted({y for m in meta.values() for y in m["years"]})}, open(out, "w"), separators=(",", ":"))
+json.dump({"pairs": res, "drivers": drv, "names": names, "seasons": sorted({y for m in meta.values() for y in m["years"]}), "legacy": sorted(legacy)}, open(out, "w"), separators=(",", ":"))
 multi = sorted(((k, v) for k, v in res.items() if len(v["years"]) > 1), key=lambda kv: -kv[1]["races"])
 for k, v in multi: print(k, v["years"], v["races"], "clean", v["all"]["clean"] and v["all"]["clean"]["m"], "raw", v["all"]["raw"] and v["all"]["raw"]["m"])

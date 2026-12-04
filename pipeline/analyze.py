@@ -12,7 +12,7 @@ TYPES = {"fast": "High-speed flowing", "power": "Power and braking", "tech": "Te
 EVENT_ID = {"Australian": "AUS", "Chinese": "CHN", "Japanese": "JPN", "Bahrain": "BHR", "Saudi Arabian": "SAU", "Miami": "MIA",
     "Emilia Romagna": "EMI", "Monaco": "MON", "Spanish": "ESP", "Barcelona": "BCN", "Canadian": "CAN", "Austrian": "AUT", "Styrian": "STY",
     "British": "GBR", "70th Anniversary": "70A", "Hungarian": "HUN", "Belgian": "BEL", "Dutch": "NED", "Italian": "ITA", "Tuscan": "TUS",
-    "Russian": "SOC", "Azerbaijan": "AZE", "Singapore": "SGP", "Turkish": "TUR", "Eifel": "EIF", "Portuguese": "POR", "French": "FRA",
+    "Russian": "SOC", "Brazilian": "BRA", "San Marino": "SMR", "European": "EUR", "Malaysian": "MAL", "German": "GER", "Korean": "KOR", "Indian": "IND", "Mexican": "MEX", "Azerbaijan": "AZE", "Singapore": "SGP", "Turkish": "TUR", "Eifel": "EIF", "Portuguese": "POR", "French": "FRA",
     "United States": "USA", "Mexico City": "MEX", "São Paulo": "BRA", "Las Vegas": "LVG", "Qatar": "QAT", "Abu Dhabi": "ABU", "Sakhir": "SAK"}
 CIRCUIT = {  # timing-feed short name -> (display name, track type)
     "Melbourne": ("Albert Park", "mixed"), "Shanghai": ("Shanghai", "mixed"), "Suzuka": ("Suzuka", "fast"), "Sakhir": ("Sakhir", "power"),
@@ -23,20 +23,42 @@ CIRCUIT = {  # timing-feed short name -> (display name, track type)
     "Algarve International Circuit": ("Portimão", "mixed"), "Istanbul": ("Istanbul", "mixed"), "Yas Marina Circuit": ("Yas Marina", "mixed"),
     "Baku": ("Baku", "power"), "Paul Ricard": ("Paul Ricard", "mixed"), "Austin": ("COTA", "fast"), "Mexico City": ("Mexico City", "power"),
     "Interlagos": ("Interlagos", "mixed"), "Losail": ("Lusail", "fast"), "Lusail": ("Lusail", "fast"), "Singapore": ("Marina Bay", "tech"),
-    "Las Vegas": ("Las Vegas", "power"), "Madring": ("Madring", "tech"), "Kuala Lumpur": ("Sepang", "fast")}
+    "Las Vegas": ("Las Vegas", "power"), "Madring": ("Madring", "tech"), "Kuala Lumpur": ("Sepang", "fast"),
+    "Indianapolis": ("Indianapolis", "power"), "Magny-Cours": ("Magny-Cours", "mixed"), "Hockenheim": ("Hockenheim", "power"),
+    "Fuji": ("Fuji", "mixed"), "Valencia": ("Valencia", "tech"), "Yeongam": ("Yeongam", "mixed"), "Buddh": ("Buddh", "fast"),
+    "Hockenheimring": ("Hockenheim", "power"), "Sepang": ("Sepang", "fast")}
 LINE = {"Mercedes": "mercedes", "Red Bull Racing": "red-bull", "Red Bull": "red-bull", "Ferrari": "ferrari", "McLaren": "mclaren",
     "AlphaTauri": "racing-bulls", "RB": "racing-bulls", "Racing Bulls": "racing-bulls", "Toro Rosso": "racing-bulls",
     "Alpine": "alpine", "Renault": "alpine", "Haas F1 Team": "haas", "Haas": "haas",
     "Alfa Romeo": "sauber", "Alfa Romeo Racing": "sauber", "Kick Sauber": "sauber", "Sauber": "sauber", "Audi": "sauber",
-    "Williams": "williams", "Racing Point": "aston-martin", "Aston Martin": "aston-martin", "Cadillac": "cadillac"}
+    "Williams": "williams", "Racing Point": "aston-martin", "Aston Martin": "aston-martin", "Cadillac": "cadillac",
+    # older names, same lineage (legacy seasons and 2018-19)
+    "BAR": "mercedes", "Honda": "mercedes", "Brawn": "mercedes", "Minardi": "racing-bulls", "Lotus Renault": "alpine", "Lotus F1": "alpine",
+    "Jordan": "aston-martin", "Midland": "aston-martin", "Spyker": "aston-martin", "Force India": "aston-martin",
+    "Racing Point Force India": "aston-martin", "BMW Sauber": "sauber", "Alfa Romeo Racing": "sauber",
+    "Virgin": "manor", "Marussia": "manor", "Manor Marussia": "manor", "Manor": "manor",
+    "Lotus Racing": "caterham", "Team Lotus": "caterham", "Caterham": "caterham", "Toyota": "toyota", "Super Aguri": "super-aguri", "HRT": "hrt"}
 POINTS = [25, 18, 15, 12, 10, 8, 6, 4, 2, 1]
+
+def session_info(ev, data=None):
+    """The archive's session_info.json; when the archive lacks it (2018 Australia) a stand-in from official.json."""
+    data = data or DATA
+    p = os.path.join(data, ev, "Race", "session_info.json")
+    if os.path.exists(p):
+        si = json.load(open(p))
+        si["t0_date"] = si.get("t0_date") or si.get("session_info", {}).get("StartDate")
+        return si
+    o = os.path.join(data, ev, "Race", "official.json")
+    m = json.load(open(o)).get("meta") if os.path.exists(o) else None
+    if not m: return None
+    return {"t0_date": m["date"], "total_laps": m["laps"], "session_info": {"Meeting": {"Circuit": {"ShortName": m["short"]}}}}
 
 def rounds_for(data):
     rows = []
     for ev in os.listdir(data):
-        p = os.path.join(data, ev, "Race", "session_info.json")
-        if not os.path.exists(p) or not os.path.exists(os.path.join(data, ev, "Race", "session_laptimes.json")): continue
-        si = json.load(open(p)); short = si["session_info"]["Meeting"]["Circuit"]["ShortName"]
+        si = session_info(ev, data)
+        if not si or not si.get("t0_date") or not os.path.exists(os.path.join(data, ev, "Race", "session_laptimes.json")): continue
+        short = si["session_info"]["Meeting"]["Circuit"]["ShortName"]
         name = ev.replace(" Grand Prix", "")
         circ, typ = CIRCUIT.get(short, (short, "mixed"))
         rows.append((si["t0_date"], ev, EVENT_ID.get(name, name[:3].upper()), circ, typ))
@@ -46,7 +68,8 @@ def rounds_for(data):
 ROUNDS = rounds_for(DATA)
 ip = os.path.join(HERE, "issues", YEAR + ".json")
 ISSUES = [(i["d"], i["r"], i["from"], i["to"], i["note"]) for i in json.load(open(ip))] if os.path.exists(ip) else []
-SLICKS = {"SOFT", "MEDIUM", "HARD"}
+SLICKS = {"SOFT", "MEDIUM", "HARD", "HYPERSOFT", "ULTRASOFT", "SUPERSOFT", "SUPERHARD"}   # 2018 used the longer range
+DRY = SLICKS | {"UNKNOWN"}            # legacy seasons: dry tyre of unknown compound
 
 def num(col):
     return pd.to_numeric(pd.Series(col).replace("None", np.nan), errors="coerce")
@@ -59,6 +82,9 @@ def load_race(ev):
     df["ff1G"] = [str(x) == "True" for x in lt["ff1G"]]
     df["status"] = df["status"].astype(str)
     df["dNum"] = [str(x) for x in lt.get("dNum", [""] * len(df))]
+    # the odd lap with no team name (2018 Monza): use the driver's team from his other laps
+    known = df[~df["team"].isin([None, "None", "nan"])].groupby("drv")["team"].agg(lambda s: s.mode().iloc[0])
+    df["team"] = df["drv"].map(known).fillna(df["team"])
     df = df.sort_values(["drv", "lap"]).reset_index(drop=True)
     df.attrs["filled"] = fill_from_openf1(df, os.path.join(DATA, ev, "Race", "openf1_stints.json"))
     return df
@@ -90,6 +116,7 @@ def add_gaps(df):
         pool = df.loc[pool_mask & df[col].notna(), col].values
         pool = np.sort(pool)
         t = df[col].values
+        if len(pool) == 0: return np.full(len(t), np.nan)     # legacy seasons have no sector timestamps
         idx = np.searchsorted(pool, t, side="left")  # elements strictly before t
         prev = np.where(idx > 0, pool[np.clip(idx - 1, 0, len(pool) - 1)], np.nan)
         g = t - prev
@@ -113,7 +140,7 @@ def base_flags(df, total_laps):
     dying = (~finished) & (df["lap"] >= last - 1)
     df["racing"] = (df["time"].notna() & (df["lap"] > 1) & df["pin"].isna() & df["pout"].isna()
                     & ~neutral & ~prev_neutral & ~df["ff1G"] & ~dying
-                    & df["compound"].isin(SLICKS | {"INTERMEDIATE", "WET"}))
+                    & df["compound"].isin(DRY | {"INTERMEDIATE", "WET"}))
     df["green"] = df["racing"] & (df["status"] == "1")
     return df
 
@@ -126,6 +153,10 @@ def field_model(df, mixed):
     comps = [c for c, n in d["compound"].value_counts().items() if n >= 12]
     d = d[d["compound"].isin(comps)]
     ref_comp = d["compound"].value_counts().idxmax()
+    # a compound's offset is only identifiable if somebody also ran another compound; otherwise it would be
+    # indistinguishable from that driver's own pace (e.g. Monza 2018: Magnussen alone on mediums)
+    users = {c: set(d.loc[d["compound"] == c, "drv"]) for c in comps}
+    level_ok = {c: c == ref_comp or any(users[c] & users[o] for o in comps if o != c) for c in comps}
     lap0 = d["lap"].mean()
     age_ref = {c: d.loc[d["compound"] == c, "life"].median() for c in comps}
     slope_ok = {c: (d.loc[d["compound"] == c, "life"].max() - d.loc[d["compound"] == c, "life"].min() >= 6) for c in comps}
@@ -141,7 +172,7 @@ def field_model(df, mixed):
         else:
             cols.append((x["lap"] - lap0).values); names.append("lap")
         for c in comps:
-            if c != ref_comp:
+            if c != ref_comp and level_ok[c]:
                 cols.append((x["compound"] == c).astype(float).values); names.append("c:" + c)
             if slope_ok[c]:
                 cols.append(((x["compound"] == c) * (x["life"] - age_ref[c])).astype(float).values); names.append("a:" + c)
@@ -229,7 +260,7 @@ for d, r, a, b, note in ISSUES: issue_idx[(d, r)].append((a, b, note))
 
 for ev, rid, circuit, ttype in ROUNDS:
     df = load_race(ev)
-    si = json.load(open(os.path.join(DATA, ev, "Race", "session_info.json")))
+    si = session_info(ev)
     total = int(float(si["total_laps"]))
     for dd in json.load(open(os.path.join(DATA, ev, "Race", "drivers.json")))["drivers"]:
         if dd.get("ln"): drv_info.setdefault(dd["driver"], {"fn": dd.get("fn", ""), "ln": dd["ln"], "tc": dd.get("tc") or "888888"})
@@ -238,7 +269,8 @@ for ev, rid, circuit, ttype in ROUNDS:
     if df["green"].sum() < 150:                 # e.g. Spa 2021: no real racing laps
         print(rid, "skipped: only", int(df["green"].sum()), "green-flag laps"); continue
     wet_share = float((df["compound"].isin(["INTERMEDIATE", "WET"]) & df["racing"]).sum()) / max(1, df["racing"].sum())
-    mixed = wet_share > 0.04
+    LEGACY = bool(si.get("legacy"))
+    mixed = wet_share > 0.04 or LEGACY      # legacy: no compound data, so every lap gets its own term (fuel, evolution, weather)
     df, info = field_model(df, mixed)
     ref = info["ref"]
     # issue flags
@@ -247,7 +279,7 @@ for ev, rid, circuit, ttype in ROUNDS:
         if r != rid: continue
         for a, b, _ in spans:
             df.loc[(df["drv"] == d) & (df["lap"] >= a) & (df["lap"] <= b), "issue"] = True
-    slick = df["compound"].isin(SLICKS)
+    slick = df["compound"].isin(DRY)
     ok = df["green"] & ~df["outlier"] & df["corr"].notna() & slick
     df["m_all"] = ok
     df["m_clean"] = ok & (df["gapmin"] >= CLEAN_GAP)
@@ -272,6 +304,7 @@ for ev, rid, circuit, ttype in ROUNDS:
         info["qSource"] = "official"
     info["filled"] = df.attrs.get("filled", 0)
     info["checked"] = bool(OFF)
+    if LEGACY: info["legacy"] = True
     races.append(info)
 
     # per-driver field pace (gap to the fastest car in each category)
@@ -337,7 +370,7 @@ for ev, rid, circuit, ttype in ROUNDS:
             half = total / 2
             split("heavy", (ba["lap"] <= half).values, (bb["lap"] <= half).values, "corr_tr")
             split("light", (ba["lap"] > half).values, (bb["lap"] > half).values, "corr_tr")
-            for comp in SLICKS:
+            for comp in ("SOFT", "MEDIUM", "HARD"):
                 split("c_" + comp, (ba["compound"] == comp).values, (bb["compound"] == comp).values, "corr_tr", 5)
         row["det"] = det
         row["n"] = {A: [int(a["m_all"].sum()), int(a["m_clean"].sum())], B: [int(b["m_all"].sum()), int(b["m_clean"].sum())]}
@@ -364,9 +397,24 @@ for ev, rid, circuit, ttype in ROUNDS:
         lr[dr] = {"l": [int(x) for x in g["lap"]], "t": [round(float(x), 3) for x in g["time"]],
                   "c": [None if pd.isna(x) else round(float(x), 3) for x in g["corr"]],
                   "g": [None if pd.isna(x) else round(float(min(x, 99)), 1) for x in g["gapmin"]],
-                  "f": [int(x) for x in flag], "k": [str(x)[0] for x in g["compound"]], "s": [int(x) if not pd.isna(x) else 0 for x in g["stint"]]}
+                  "f": [int(x) for x in flag], "k": [{"HYPERSOFT": "Y", "ULTRASOFT": "U", "SUPERSOFT": "P", "SUPERHARD": "X", "UNKNOWN": "?"}.get(str(x), str(x)[0]) for x in g["compound"]], "s": [int(x) if not pd.isna(x) else 0 for x in g["stint"]]}
     laps_out[rid] = lr
     print(rid, "ref %.2f" % ref, "mixed" if mixed else "dry", "fuel", info["fuel"], "deg", info["deg"], "tr", info["tr1"], info["tr2"], "clean %.0f%%" % (100 * info["cleanShare"]))
+
+# ---- a team renamed mid-season (Force India -> Racing Point 2018, Midland -> Spyker 2006) is one entry
+first_race = {}
+for team, rows in team_rows.items():
+    first_race[team] = min(rows_i for rows_i, (_, rid, *_x) in enumerate(ROUNDS) if rid in rows) if rows else 99
+by_line = collections.defaultdict(list)
+for team in team_rows: by_line[LINE.get(team, team.lower().replace(" ", "-"))].append(team)
+for line_, names_ in by_line.items():
+    if len(names_) < 2: continue
+    names_.sort(key=lambda n: first_race[n])
+    merged = " / ".join(names_); rows = {}
+    for n in names_:
+        rows.update(team_rows.pop(n)); team_pts[merged] += team_pts.pop(n, 0)
+    team_rows[merged] = rows; LINE[merged] = line_
+    print("merged", names_, "->", merged)
 
 # ---- season aggregation per team (main pairing = two drivers with most shared races)
 order = [r[1] for r in ROUNDS]
@@ -422,7 +470,7 @@ for dr, rr in field_rows.items():
 teams_out.sort(key=lambda t: -team_pts.get(t["team"], 0))
 summary = {"year": int(YEAR), "races": races, "teams": teams_out, "drivers": drv_info, "types": TYPES, "pred": pred, "field": field,
            "issues": [{"d": d, "r": r, "from": a, "to": b, "note": n} for d, r, a, b, n in ISSUES], "cleanGap": CLEAN_GAP,
-           "damageList": bool(ISSUES)}
+           "damageList": bool(ISSUES), "legacy": any(r.get("legacy") for r in races)}
 os.makedirs(OUT, exist_ok=True)
 json.dump(summary, open(os.path.join(OUT, "summary.json"), "w"), separators=(",", ":"))
 json.dump(laps_out, open(os.path.join(OUT, "laps.json"), "w"), separators=(",", ":"))

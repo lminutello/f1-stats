@@ -115,7 +115,7 @@ details{border-top:1px solid var(--line);padding:12px 0;margin-bottom:40px}summa
     <section>
       <div class="axis"><span></span><div><span>← left driver quicker</span><span id="scaleNote"></span><span>right driver quicker →</span></div><span></span></div>
       <div id="board"></div>
-      <p class="sub" style="margin-top:10px">The driver on the left is the one bookmakers rated the better title bet before the season (<span id="oddsNote"></span>). The marker slides toward the quicker driver; the number is his lap-time advantage. Thin line = ±1 standard error. Dashed line = where the marker sits on raw race pace. Select a team for the full breakdown.</p>
+      <p class="sub" style="margin-top:10px"><span id="leftNote"></span> The marker slides toward the quicker driver; the number is his lap-time advantage. Thin line = ±1 standard error. Dashed line = where the marker sits on raw race pace. Select a team for the full breakdown.</p>
       <div class="tiles" id="tiles"></div>
     </section>
     <section>
@@ -132,7 +132,8 @@ details{border-top:1px solid var(--line);padding:12px 0;margin-bottom:40px}summa
   <div id="teamview" hidden></div>
   <details>
     <summary>How the numbers are made</summary>
-    <p><b>Data.</b> Lap-by-lap timing for <span id="scope">every Grand Prix of the season</span>, from the TracingInsights season archives (2020 onwards), which are built from F1's live timing through FastF1 with official race lap times from Jolpica: lap times, sector timestamps, tyre compound and age, pit laps and track status. Sprints are not included. Races with almost no green-flag running (Spa 2021) are left out.</p>
+    <p><b>Data.</b> Lap-by-lap timing for <span id="scope">every Grand Prix of the season</span>, from the TracingInsights season archives (2018 onwards), which are built from F1's live timing through FastF1 with official race lap times from Jolpica: lap times, sector timestamps, tyre compound and age, pit laps and track status. Sprints are not included. Races with almost no green-flag running (Spa 2021) are left out.</p>
+    <p id="legacyData" hidden><b>2005–2017 are rougher.</b> F1's live-timing archive only goes back to 2018, so these seasons are rebuilt from the Ergast/Jolpica tables (TracingInsights RaceData): one time per lap, pit-stop laps, qualifying times and the safety-car list. There is no tyre compound, so each race gets one tyre-age term (laps since the last stop) and every lap number its own term (fuel burn, track evolution, weather). There are no sector times, so clean air means 2 seconds to the car ahead at the line before and after the lap. Until 2009 cars refuelled, so drivers on different fuel loads add noise the model can't see. Left and right follow the previous championship, since no odds are archived. Treat small gaps in these years as a coin flip.</p>
     <p><b>Which laps count.</b> Lap 1, in-laps, out-laps, safety car and VSC laps, the lap after each neutralisation, and the last two laps before a retirement are dropped everywhere. <i>Actual pace</i> then compares raw times on the lap numbers both team-mates completed. The other race views use green-flag laps on slick tyres only.</p>
     <p><b>Corrections.</b> For each race one model is fitted to the whole field: lap time = driver + lap number (fuel burn and track evolution) + tyre compound + tyre age per compound + two traffic terms. In mixed-weather races (more than 4% of laps on intermediates or wets, tagged "wet/dry") each lap number gets its own term because the track was changing. Every lap is then corrected to the same fuel load and the same tyre. Laps more than about 1.5 seconds slower than the model expects (mistakes, being lapped, fights) are removed.</p>
     <p><b>Clean air.</b> A lap is clean when the gap to the car physically ahead is at least 2 seconds at the start line, both sector lines and the finish line. The gap is computed from every car's timing-line crossings, so lapped cars count as traffic. Rerunning with 1.5 s and 3 s thresholds keeps the same quicker driver in every 2026 pairing.</p>
@@ -231,7 +232,7 @@ const drawBoard = () => {
     el.setAttribute("aria-label", `${tname(t)}: ${ln(s.m > 0 ? t.A : t.B)} quicker than ${ln(s.m > 0 ? t.B : t.A)} by ${pc(s.m)}`);
   });
 };
-const lede = c => c.k === "fix" && !S.damageList ? c.lede.replace(/Where too few.*$/, "") + "No damage list for this season yet, so this is clean air with estimates where clean laps ran out." : c.lede;
+const lede = c => S.legacy && (c.k === "all" || c.k === "clean") ? c.lede + " Before 2018 there is no tyre compound or sector timing, so this is rougher (see How the numbers are made)." : c.k === "fix" && !S.damageList ? c.lede.replace(/Where too few.*$/, "") + "No damage list for this season yet, so this is clean air with estimates where clean laps ran out." : c.lede;
 const extremes = k => {
   const rows = S.teams.filter(t => t.season[k]);
   const big = [...rows].sort((a, b) => Math.abs(b.season[k].m) - Math.abs(a.season[k].m))[0];
@@ -328,7 +329,8 @@ const allSeasons = t => {
     : `${ln(A)} and ${ln(B)} were team-mates only in ${yrs[0]} in the ${span} data, so this matches the season.`;
   const rec = d => { const D = ALL.drivers[d], a = D && (D.all.clean || D.all.all); return a ? `${ln(d)} ${a.m > 0 ? "−" : "+"}${pc(a.m)} (${a.n} races v ${D.mates.length} team-mate${D.mates.length > 1 ? "s" : ""})` : ""; };
   const recLine = `Against every team-mate they've had, in clean air: ${[rec(A), rec(B)].filter(Boolean).join("; ")}.`;
-  return `<section class="allyrs" style="--c:${col(A)}"><h2>All seasons together</h2><p class="sub">${esc(sub)} ${esc(recLine)}</p><div class="two"><div>${ends(A, B)}` +
+  const rough = yrs.filter(y => (ALL.legacy || []).includes(y)); const roughLine = !rough.length ? "" : rough.length === 1 ? ` ${yrs.length === 1 ? "That season" : "One of them"} (${rough[0]}) comes from lap times only, so it's rougher.` : ` ${rough.length === yrs.length ? "All" : rough.length + " of"} these seasons (${rough.join(", ")}) come from lap times only, so they're rougher.`;
+  return `<section class="allyrs" style="--c:${col(A)}"><h2>All seasons together</h2><p class="sub">${esc(sub)} ${esc(recLine)}${esc(roughLine)}</p><div class="two"><div>${ends(A, B)}` +
     CATS.map(x => { const a = fl(P.all[x.k]); return mini(x.label, a ? `${a.n} races, ${a.wA}–${a.wB}` : "no comparable laps", a, A, B, { on: x.id === cat }); }).join("") +
     `</div><div><p class="sub" style="margin:0 0 4px">Each season in the view selected above</p>${ends(A, B)}` + yrs.map(y => { const v = P.byYear[y] && P.byYear[y][k]; const a = v == null ? null : { m: v * flip, se: 0, n: 0 };
       return mini(String(y), y === YEAR ? "this season" : "select to open", a, A, B, { on: y === YEAR, go: y === YEAR ? null : "y" + y }); }).join("") +
@@ -339,17 +341,17 @@ const drawTeam = () => {
   const fastN = s ? ln(s.m > 0 ? A : B) : "", slowN = s ? ln(s.m > 0 ? B : A) : "";
   const R = S.races, rk = Object.fromEntries(R.map(r => [r.id, r]));
   // hero
-  let h = `<section style="--c:${col(A)}"><div class="h2h big"><span class="who l${s && s.m > 0 && !close(s) ? " win" : ""}"><b>${esc(ln(A))}</b><small>${esc(tname(t))} · ${odd(A) ? esc(odd(A)) + " for the title pre-season" : "pre-season pick (tiebreak)"}</small></span>
+  let h = `<section style="--c:${col(A)}"><div class="h2h big"><span class="who l${s && s.m > 0 && !close(s) ? " win" : ""}"><b>${esc(ln(A))}</b><small>${esc(tname(t))} · ${odd(A) ? esc(odd(A)) + " for the title pre-season" : S.oddsRule === "prev" && t.fav ? esc(t.fav.why) : "pre-season pick (tiebreak)"}</small></span>
     ${s ? track(s.m, { se: s.se, ghost: k !== "raw" && k !== "quali" && raw ? raw.m : null, lab: `−${pc(s.m)}<small>${close(s) ? "too close to call" : "≈" + secs(s.m) + " s a lap"}</small>` }) : track(null)}
-    <span class="who r${s && s.m < 0 && !close(s) ? " win" : ""}"><b>${esc(ln(B))}</b><small>${odd(B) ? esc(odd(B)) + " pre-season" : "no separating price"} · scale ±${SCALE.toFixed(1)}%</small></span></div><p class="takeaway">${esc(t.take || "")}</p></section>`;
+    <span class="who r${s && s.m < 0 && !close(s) ? " win" : ""}"><b>${esc(ln(B))}</b><small>${odd(B) ? esc(odd(B)) + " pre-season" : S.oddsRule === "prev" ? "previous-season order" : "no separating price"} · scale ±${SCALE.toFixed(1)}%</small></span></div><p class="takeaway">${esc(t.take || "")}</p></section>`;
   // five ways + track types
   h += `<div class="two" style="--c:${col(A)}"><section><h2>Same pair, measured five ways</h2><p class="sub">Each filter removes one more thing that isn't the driver. Select a row to switch view.</p>${ends(A, B)}` +
     CATS.map(x => mini(x.label, t.season[x.k] ? `${t.season[x.k].n} races, ${t.season[x.k].wA}–${t.season[x.k].wB}` : "no comparable laps", t.season[x.k], A, B, { on: x.id === cat, go: x.id })).join("") + `</section>`;
-  h += `<section class="types"><h2>By type of track</h2><p class="sub">Does the gap change with the circuit? Notes compare each type with this pair's season average in the current view.</p>${ends(A, B)}` +
+  h += `<section class="types"><h2>By type of track</h2><p class="sub">Does the gap change with the circuit? Notes compare each type with this pair's season average in the current view (+0.20 = gap 0.20% bigger in his favour).</p>${ends(A, B)}` +
     Object.entries(S.types).map(([ty, name]) => {
       const x = t.types[k][ty], circuits = R.filter(r => r.type === ty && t.races[r.id] && t.races[r.id][k]).map(r => r.id).join(" ");
       let note = x ? `${x.n} race${x.n > 1 ? "s" : ""}` : "No races in this view";
-      if (x && s && x.n >= 3) { const d = x.m - s.m; note += Math.abs(d) >= 0.12 ? `, suits ${ln(d > 0 ? A : B)} (${Math.abs(d).toFixed(2)} better than usual)` : ", about the usual gap"; }
+      if (x && s && x.n >= 3) { const d = x.m - s.m; note += Math.abs(d) >= 0.12 ? `, suits ${ln(d > 0 ? A : B)} (+${Math.abs(d).toFixed(2)})` : ", usual gap"; }
       else if (x && x.n < 3) note += ", too few to judge";
       return mini(name, note, x, A, B) ;
     }).join("") + `</section></div>` + allSeasons(t);
@@ -429,7 +431,7 @@ const drawLaps = async () => {
   };
   if (lapRO) lapRO.disconnect();
   lapRO = new ResizeObserver(draw); lapRO.observe(svg);
-  const tip = $("tip"), TY = { S: "soft", M: "medium", H: "hard", I: "intermediate", W: "wet" };
+  const tip = $("tip"), TY = { S: "soft", M: "medium", H: "hard", I: "intermediate", W: "wet", Y: "hypersoft", U: "ultrasoft", P: "supersoft", X: "superhard", "?": "unknown tyre" };
   svg.onmousemove = e => { const n = e.target.dataset && e.target.dataset.n; if (n == null) { tip.style.opacity = 0; return; } const p = svg._pts[n];
     tip.innerHTML = `<b>${esc(ln(p.d))}</b>, lap ${p.lap}<br>${Math.floor(p.t / 60)}:${(p.t % 60).toFixed(3).padStart(6, "0")} on ${TY[p.k] || "?"}s<br>${p.g == null ? "" : p.g >= 99 ? "Nobody ahead" : "Closest car ahead: " + p.g.toFixed(1) + " s"}${p.f & 4 ? "<br>Damage or car problem" : p.f & 8 ? "<br>Well off the pace, treated as an outlier" : ""}`;
     tip.style.left = Math.min(window.scrollX + e.clientX + 12, window.scrollX + document.documentElement.clientWidth - 240) + "px"; tip.style.top = (window.scrollY + e.clientY + 12) + "px"; tip.style.opacity = 1; };
@@ -454,7 +456,10 @@ const loadYear = async y => {
   $("teams").innerHTML = `<button class="chip" data-team="">All teams</button>` + S.teams.map(t => `<button class="chip" data-team="${slug(t)}"><span class="dot" style="--c:${col(t.A)}"></span>${esc(chipName(t))}</button>`).join("");
   const fr = S.races[0].name, lr = S.races[S.races.length - 1].name;
   $("scope").textContent = `${y}: ${S.races.length} Grands Prix, ${fr} to ${lr}`;
-  $("oddsNote").textContent = (S.oddsSource || "") + "; when no price separated them, the better championship finish the year before";
+  $("leftNote").textContent = S.oddsRule === "prev"
+    ? `No pre-season odds are archived for ${y}, so the driver on the left is the better finisher in the ${y - 1} championship (more Grand Prix starts when neither had a standing).`
+    : `The driver on the left is the one bookmakers rated the better title bet before the season (${S.oddsSource || ""}; when no price separated them, the better championship finish the year before).`;
+  $("legacyData").hidden = !S.legacy;
   buildBoard(); drawDirty();
   if (window.siteNavSetYear) window.siteNavSetYear(y);
 };
