@@ -1,0 +1,598 @@
+{
+ "source": "F1DB (github.com/f1db/f1db) via the TracingInsights RaceData archive; rounds F1DB hasn't published yet come from the Ergast/Jolpica tables in the same archive",
+ "columns": {
+  "race": [
+   "driver",
+   "constructor",
+   "entrant",
+   "pos",
+   "posText",
+   "grid",
+   "quali",
+   "laps",
+   "time",
+   "reason",
+   "points",
+   "pole",
+   "fastestLap",
+   "grandSlam"
+  ],
+  "quali": [
+   "driver",
+   "constructor",
+   "pos",
+   "time",
+   "q1",
+   "q2",
+   "q3"
+  ],
+  "sprint": [
+   "driver",
+   "constructor",
+   "pos",
+   "posText",
+   "grid",
+   "laps",
+   "reason",
+   "points"
+  ]
+ },
+ "seasons": [
+  {
+   "year": 1950,
+   "races": 7,
+   "champion": "nino-farina",
+   "done": 7,
+   "constructorsChampion": null
+  },
+  {
+   "year": 1951,
+   "races": 8,
+   "champion": "juan-manuel-fangio",
+   "done": 8,
+   "constructorsChampion": null
+  },
+  {
+   "year": 1952,
+   "races": 8,
+   "champion": "alberto-ascari",
+   "done": 8,
+   "constructorsChampion": null
+  },
+  {
+   "year": 1953,
+   "races": 9,
+   "champion": "alberto-ascari",
+   "done": 9,
+   "constructorsChampion": null
+  },
+  {
+   "year": 1954,
+   "races": 9,
+   "champion": "juan-manuel-fangio",
+   "done": 9,
+   "constructorsChampion": null
+  },
+  {
+   "year": 1955,
+   "races": 7,
+   "champion": "juan-manuel-fangio",
+   "done": 7,
+   "constructorsChampion": null
+  },
+  {
+   "year": 1956,
+   "races": 8,
+   "champion": "juan-manuel-fangio",
+   "done": 8,
+   "constructorsChampion": null
+  },
+  {
+   "year": 1957,
+   "races": 8,
+   "champion": "juan-manuel-fangio",
+   "done": 8,
+   "constructorsChampion": null
+  },
+  {
+   "year": 1958,
+   "races": 11,
+   "champion": "mike-hawthorn",
+   "done": 11,
+   "constructorsChampion": "vanwall"
+  },
+  {
+   "year": 1959,
+   "races": 9,
+   "champion": "jack-brabham",
+   "done": 9,
+   "constructorsChampion": "cooper"
+  },
+  {
+   "year": 1960,
+   "races": 10,
+   "champion": "jack-brabham",
+   "done": 10,
+   "constructorsChampion": "cooper"
+  },
+  {
+   "year": 1961,
+   "races": 8,
+   "champion": "phil-hill",
+   "done": 8,
+   "constructorsChampion": "ferrari"
+  },
+  {
+   "year": 1962,
+   "races": 9,
+   "champion": "graham-hill",
+   "done": 9,
+   "constructorsChampion": "brm"
+  },
+  {
+   "year": 1963,
+   "races": 10,
+   "champion": "jim-clark",
+   "done": 10,
+   "constructorsChampion": "lotus"
+  },
+  {
+   "year": 1964,
+   "races": 10,
+   "champion": "john-surtees",
+   "done": 10,
+   "constructorsChampion": "ferrari"
+  },
+  {
+   "year": 1965,
+   "races": 10,
+   "champion": "jim-clark",
+   "done": 10,
+   "constructorsChampion": "lotus"
+  },
+  {
+   "year": 1966,
+   "races": 9,
+   "champion": "jack-brabham",
+   "done": 9,
+   "constructorsChampion": "brabham"
+  },
+  {
+   "year": 1967,
+   "races": 11,
+   "champion": "denny-hulme",
+   "done": 11,
+   "constructorsChampion": "brabham"
+  },
+  {
+   "year": 1968,
+   "races": 12,
+   "champion": "graham-hill",
+   "done": 12,
+   "constructorsChampion": "lotus"
+  },
+  {
+   "year": 1969,
+   "races": 11,
+   "champion": "jackie-stewart",
+   "done": 11,
+   "constructorsChampion": "matra"
+  },
+  {
+   "year": 1970,
+   "races": 13,
+   "champion": "jochen-rindt",
+   "done": 13,
+   "constructorsChampion": "lotus"
+  },
+  {
+   "year": 1971,
+   "races": 11,
+   "champion": "jackie-stewart",
+   "done": 11,
+   "constructorsChampion": "tyrrell"
+  },
+  {
+   "year": 1972,
+   "races": 12,
+   "champion": "emerson-fittipaldi",
+   "done": 12,
+   "constructorsChampion": "lotus"
+  },
+  {
+   "year": 1973,
+   "races": 15,
+   "champion": "jackie-stewart",
+   "done": 15,
+   "constructorsChampion": "lotus"
+  },
+  {
+   "year": 1974,
+   "races": 15,
+   "champion": "emerson-fittipaldi",
+   "done": 15,
+   "constructorsChampion": "mclaren"
+  },
+  {
+   "year": 1975,
+   "races": 14,
+   "champion": "niki-lauda",
+   "done": 14,
+   "constructorsChampion": "ferrari"
+  },
+  {
+   "year": 1976,
+   "races": 16,
+   "champion": "james-hunt",
+   "done": 16,
+   "constructorsChampion": "ferrari"
+  },
+  {
+   "year": 1977,
+   "races": 17,
+   "champion": "niki-lauda",
+   "done": 17,
+   "constructorsChampion": "ferrari"
+  },
+  {
+   "year": 1978,
+   "races": 16,
+   "champion": "mario-andretti",
+   "done": 16,
+   "constructorsChampion": "lotus"
+  },
+  {
+   "year": 1979,
+   "races": 15,
+   "champion": "jody-scheckter",
+   "done": 15,
+   "constructorsChampion": "ferrari"
+  },
+  {
+   "year": 1980,
+   "races": 14,
+   "champion": "alan-jones",
+   "done": 14,
+   "constructorsChampion": "williams"
+  },
+  {
+   "year": 1981,
+   "races": 15,
+   "champion": "nelson-piquet",
+   "done": 15,
+   "constructorsChampion": "williams"
+  },
+  {
+   "year": 1982,
+   "races": 16,
+   "champion": "keke-rosberg",
+   "done": 16,
+   "constructorsChampion": "ferrari"
+  },
+  {
+   "year": 1983,
+   "races": 15,
+   "champion": "nelson-piquet",
+   "done": 15,
+   "constructorsChampion": "ferrari"
+  },
+  {
+   "year": 1984,
+   "races": 16,
+   "champion": "niki-lauda",
+   "done": 16,
+   "constructorsChampion": "mclaren"
+  },
+  {
+   "year": 1985,
+   "races": 16,
+   "champion": "alain-prost",
+   "done": 16,
+   "constructorsChampion": "mclaren"
+  },
+  {
+   "year": 1986,
+   "races": 16,
+   "champion": "alain-prost",
+   "done": 16,
+   "constructorsChampion": "williams"
+  },
+  {
+   "year": 1987,
+   "races": 16,
+   "champion": "nelson-piquet",
+   "done": 16,
+   "constructorsChampion": "williams"
+  },
+  {
+   "year": 1988,
+   "races": 16,
+   "champion": "ayrton-senna",
+   "done": 16,
+   "constructorsChampion": "mclaren"
+  },
+  {
+   "year": 1989,
+   "races": 16,
+   "champion": "alain-prost",
+   "done": 16,
+   "constructorsChampion": "mclaren"
+  },
+  {
+   "year": 1990,
+   "races": 16,
+   "champion": "ayrton-senna",
+   "done": 16,
+   "constructorsChampion": "mclaren"
+  },
+  {
+   "year": 1991,
+   "races": 16,
+   "champion": "ayrton-senna",
+   "done": 16,
+   "constructorsChampion": "mclaren"
+  },
+  {
+   "year": 1992,
+   "races": 16,
+   "champion": "nigel-mansell",
+   "done": 16,
+   "constructorsChampion": "williams"
+  },
+  {
+   "year": 1993,
+   "races": 16,
+   "champion": "alain-prost",
+   "done": 16,
+   "constructorsChampion": "williams"
+  },
+  {
+   "year": 1994,
+   "races": 16,
+   "champion": "michael-schumacher",
+   "done": 16,
+   "constructorsChampion": "williams"
+  },
+  {
+   "year": 1995,
+   "races": 17,
+   "champion": "michael-schumacher",
+   "done": 17,
+   "constructorsChampion": "benetton"
+  },
+  {
+   "year": 1996,
+   "races": 16,
+   "champion": "damon-hill",
+   "done": 16,
+   "constructorsChampion": "williams"
+  },
+  {
+   "year": 1997,
+   "races": 17,
+   "champion": "jacques-villeneuve",
+   "done": 17,
+   "constructorsChampion": "williams"
+  },
+  {
+   "year": 1998,
+   "races": 16,
+   "champion": "mika-hakkinen",
+   "done": 16,
+   "constructorsChampion": "mclaren"
+  },
+  {
+   "year": 1999,
+   "races": 16,
+   "champion": "mika-hakkinen",
+   "done": 16,
+   "constructorsChampion": "ferrari"
+  },
+  {
+   "year": 2000,
+   "races": 17,
+   "champion": "michael-schumacher",
+   "done": 17,
+   "constructorsChampion": "ferrari"
+  },
+  {
+   "year": 2001,
+   "races": 17,
+   "champion": "michael-schumacher",
+   "done": 17,
+   "constructorsChampion": "ferrari"
+  },
+  {
+   "year": 2002,
+   "races": 17,
+   "champion": "michael-schumacher",
+   "done": 17,
+   "constructorsChampion": "ferrari"
+  },
+  {
+   "year": 2003,
+   "races": 16,
+   "champion": "michael-schumacher",
+   "done": 16,
+   "constructorsChampion": "ferrari"
+  },
+  {
+   "year": 2004,
+   "races": 18,
+   "champion": "michael-schumacher",
+   "done": 18,
+   "constructorsChampion": "ferrari"
+  },
+  {
+   "year": 2005,
+   "races": 19,
+   "champion": "fernando-alonso",
+   "done": 19,
+   "constructorsChampion": "renault"
+  },
+  {
+   "year": 2006,
+   "races": 18,
+   "champion": "fernando-alonso",
+   "done": 18,
+   "constructorsChampion": "renault"
+  },
+  {
+   "year": 2007,
+   "races": 17,
+   "champion": "kimi-raikkonen",
+   "done": 17,
+   "constructorsChampion": "ferrari"
+  },
+  {
+   "year": 2008,
+   "races": 18,
+   "champion": "lewis-hamilton",
+   "done": 18,
+   "constructorsChampion": "ferrari"
+  },
+  {
+   "year": 2009,
+   "races": 17,
+   "champion": "jenson-button",
+   "done": 17,
+   "constructorsChampion": "brawn"
+  },
+  {
+   "year": 2010,
+   "races": 19,
+   "champion": "sebastian-vettel",
+   "done": 19,
+   "constructorsChampion": "red-bull"
+  },
+  {
+   "year": 2011,
+   "races": 19,
+   "champion": "sebastian-vettel",
+   "done": 19,
+   "constructorsChampion": "red-bull"
+  },
+  {
+   "year": 2012,
+   "races": 20,
+   "champion": "sebastian-vettel",
+   "done": 20,
+   "constructorsChampion": "red-bull"
+  },
+  {
+   "year": 2013,
+   "races": 19,
+   "champion": "sebastian-vettel",
+   "done": 19,
+   "constructorsChampion": "red-bull"
+  },
+  {
+   "year": 2014,
+   "races": 19,
+   "champion": "lewis-hamilton",
+   "done": 19,
+   "constructorsChampion": "mercedes"
+  },
+  {
+   "year": 2015,
+   "races": 19,
+   "champion": "lewis-hamilton",
+   "done": 19,
+   "constructorsChampion": "mercedes"
+  },
+  {
+   "year": 2016,
+   "races": 21,
+   "champion": "nico-rosberg",
+   "done": 21,
+   "constructorsChampion": "mercedes"
+  },
+  {
+   "year": 2017,
+   "races": 20,
+   "champion": "lewis-hamilton",
+   "done": 20,
+   "constructorsChampion": "mercedes"
+  },
+  {
+   "year": 2018,
+   "races": 21,
+   "champion": "lewis-hamilton",
+   "done": 21,
+   "constructorsChampion": "mercedes"
+  },
+  {
+   "year": 2019,
+   "races": 21,
+   "champion": "lewis-hamilton",
+   "done": 21,
+   "constructorsChampion": "mercedes"
+  },
+  {
+   "year": 2020,
+   "races": 17,
+   "champion": "lewis-hamilton",
+   "done": 17,
+   "constructorsChampion": "mercedes"
+  },
+  {
+   "year": 2021,
+   "races": 22,
+   "champion": "max-verstappen",
+   "done": 22,
+   "constructorsChampion": "mercedes"
+  },
+  {
+   "year": 2022,
+   "races": 22,
+   "champion": "max-verstappen",
+   "done": 22,
+   "constructorsChampion": "red-bull"
+  },
+  {
+   "year": 2023,
+   "races": 22,
+   "champion": "max-verstappen",
+   "done": 22,
+   "constructorsChampion": "red-bull"
+  },
+  {
+   "year": 2024,
+   "races": 24,
+   "champion": "max-verstappen",
+   "done": 24,
+   "constructorsChampion": "mclaren"
+  },
+  {
+   "year": 2025,
+   "races": 24,
+   "champion": "lando-norris",
+   "done": 24,
+   "constructorsChampion": "mclaren"
+  },
+  {
+   "year": 2026,
+   "races": 23,
+   "champion": null,
+   "done": 22,
+   "constructorsChampion": null
+  }
+ ],
+ "fixes": {
+  "_note": "Verified corrections applied on top of F1DB when building history/. Every entry says what was wrong and how it was checked.",
+  "raceDate": {
+   "2021:turkey": {
+    "date": "2021-10-10",
+    "why": "F1DB has 2021-10-03 (the original slot); the race was run on 10 October 2021 after being reinstated in Singapore's place. Checked: Wikipedia, FIA race report, Formula1.com; Ergast/Jolpica also has 10 October."
+   }
+  }
+ },
+ "counts": {
+  "seasons": 77,
+  "races": 1172,
+  "drivers": 916,
+  "constructors": 187,
+  "raceResults": 27775,
+  "qualifyingResults": 27194
+ }
+}

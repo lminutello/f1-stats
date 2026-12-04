@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>F1 GOAT rankings</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Titillium+Web:wght@400;600;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#15151e);--ink:light-dark(#15151e,#f3f3f5);--mute:light-dark(#5d5d6b,#a4a4b2);
+--line:light-dark(#e3e3ea,#2c2c3a);--panel:light-dark(#f5f5f8,#1d1d29);--strip:#15151e;--stripink:#ffffff;--red:#e10600;
+--s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);--bar:light-dark(#15151e,#e9e9ef)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Titillium Web",system-ui,sans-serif;overflow-x:clip}
+.band{padding-inline:max(4vw,16px)}
+.top{background:var(--strip);color:var(--stripink);padding-top:22px}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-weight:900;font-size:clamp(28px,4.2vw,46px);line-height:1.05;letter-spacing:-.02em;margin:0 0 8px;text-wrap:balance}
+.lede{margin:0 0 18px;color:#c9c9d4;max-width:74ch;font-size:16px}
+.tabs{display:flex;gap:0 2px;overflow-x:auto;scrollbar-width:thin}
+@media(min-width:900px){.tabs{flex-wrap:wrap;overflow:visible}}
+.tab{flex:none;background:none;border:0;color:#b9b9c6;font:600 15px "Titillium Web",sans-serif;padding:12px 11px;min-height:44px;cursor:pointer;border-bottom:4px solid transparent}
+.tab:hover{color:#fff}.tab[aria-selected=true]{color:#fff;border-bottom-color:var(--red)}
+.tab:focus-visible,.chip:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:14px 0 4px;min-height:58px}
+.controls span.l{flex:none;color:var(--mute);font-size:14px;margin-right:2px}
+.chip{font:600 14px "Titillium Web",sans-serif;border:1px solid var(--line);background:var(--bg);color:var(--mute);border-radius:99px;padding:6px 12px;min-height:36px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip:disabled{opacity:.35;cursor:default}
+.sep{width:1px;height:24px;background:var(--line);margin:0 6px}
+input[type=search]{font:400 15px "Titillium Web",sans-serif;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:99px;padding:6px 14px;min-height:36px;width:14em}
+.note{color:var(--mute);font-size:14px;max-width:84ch}
+#sub{margin:6px 0 14px}
+.list{border-top:2px solid var(--ink)}
+.row{display:grid;grid-template-columns:2.6em minmax(0,15em) minmax(0,1fr) 4.4em minmax(0,13em) 5.2em;gap:4px 14px;align-items:center;border-bottom:1px solid var(--line);padding:8px 0}
+.row .rk{font-weight:900;font-size:18px;text-align:right;font-variant-numeric:tabular-nums}
+.row .nm b{display:block;font-weight:700;font-size:16px;line-height:1.2}
+.row .nm small{display:block;color:var(--mute);font-size:13px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.track{display:block;height:14px;background:var(--panel);border-radius:3px;position:relative;overflow:hidden}
+.track i{position:absolute;left:0;top:0;bottom:0;background:var(--bar);border-radius:3px 4px 4px 3px;transition:width .5s cubic-bezier(.4,.1,.2,1)}
+.track.dim i{opacity:.35}
+.row .val{font-weight:900;font-size:18px;text-align:right;font-variant-numeric:tabular-nums}
+.row .st{font-size:13px;color:var(--mute);line-height:1.35}
+.row .st b{color:var(--ink);font-weight:600}
+.row button{font:600 13px "Titillium Web",sans-serif;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:99px;padding:4px 10px;min-height:32px;cursor:pointer}
+.more{margin:14px 0 0}
+.hd{font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em;border-bottom:0;padding:6px 0}
+.hd>*{font-weight:600}
+/* compare */
+.cmp{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px 18px;align-items:end;margin:6px 0 18px}
+.cmp label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}
+.cmp select{font:700 17px "Titillium Web",sans-serif;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:8px;padding:8px 10px;min-height:44px;width:100%}
+.cmp .a select{border-color:var(--s1)}.cmp .b select{border-color:var(--s2)}
+.cmp .swap{font:600 14px "Titillium Web",sans-serif;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:99px;padding:6px 12px;min-height:40px;cursor:pointer}
+.verdict{font-weight:900;font-size:clamp(20px,2.4vw,26px);line-height:1.2;margin:0 0 6px;min-height:2.4em}
+.mt{width:100%;border-collapse:collapse;font-size:15px}
+.mt td{border-bottom:1px solid var(--line);padding:7px 6px;vertical-align:middle}
+.mt td.v{font-variant-numeric:tabular-nums;width:26%;font-weight:600}
+.mt td.v.a{text-align:right}.mt td.v.b{text-align:left}
+.mt td.k{text-align:center;color:var(--mute);font-size:14px;width:48%}
+.mt td.k small{display:block;font-size:12px}
+.mt .win{font-weight:900}.mt td.a.win{box-shadow:inset -4px 0 0 var(--s1)}.mt td.b.win{box-shadow:inset 4px 0 0 var(--s2)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);margin-top:24px}
+h2{font-weight:900;font-size:22px;margin:0 0 8px;line-height:1.15}
+.chart{position:relative}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart .ax{fill:var(--mute);font:12px "Titillium Web",sans-serif}
+.chart .gl{stroke:var(--line);stroke-width:1}
+.chart .ln{fill:none;stroke-width:2}
+.chart .dl{font:600 13px "Titillium Web",sans-serif;fill:var(--ink)}
+.key{display:flex;gap:6px 18px;flex-wrap:wrap;font-size:14px;color:var(--mute);margin-top:6px}
+.key i{display:inline-block;width:16px;height:3px;vertical-align:4px;margin-right:6px;border-radius:2px}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);padding:7px 10px;border-radius:6px;font-size:13px;line-height:1.35;z-index:5;width:max-content;max-width:230px;opacity:0;transition:opacity .12s}
+details{margin:28px 0 48px;border-top:1px solid var(--line);padding-top:12px}
+summary{cursor:pointer;font-weight:700}
+details p,details li{color:var(--mute);font-size:15px;max-width:86ch}
+details b{color:var(--ink)}
+[hidden]{display:none!important}
+@media(max-width:900px){.row{grid-template-columns:2.2em minmax(0,1fr) 4em;}.row .bar{grid-column:2/4;grid-row:2}.row .st{grid-column:2/4;grid-row:3}.row .act{grid-column:3;grid-row:1;justify-self:end;display:none}.hd{display:none}.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.controls{flex-wrap:nowrap;overflow-x:auto;padding-bottom:8px}.chip{flex:none}input[type=search]{flex:none;width:11em}.cmp{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.cmp .swap{grid-column:1/-1;grid-row:2}.mt{font-size:14px}}
+@media(prefers-reduced-motion:reduce){.track i{transition:none}}
+</style>
+</head>
+<body>
+<!--SITENAV-->
+<header class="band top">
+  <div class="wrap">
+    <h1 id="title">Greatest of all time</h1>
+    <p class="lede" id="lede"></p>
+    <nav class="tabs" role="tablist" id="tabs" aria-label="Rankings"></nav>
+  </div>
+</header>
+<main class="band">
+  <div class="wrap">
+    <div class="controls" id="controls">
+      <span class="l">Drivers who raced:</span>
+      <button class="chip" data-era="0">All time</button><button class="chip" data-era="1970">1970 on</button><button class="chip" data-era="1990">1990 on</button><button class="chip" data-era="2005">2005 on</button>
+      <span class="sep"></span>
+      <button class="chip" id="wt" title="Scale ratings by how deep the field was (measured from the data)">Modern weighting</button>
+      <span class="sep"></span>
+      <input type="search" id="q" placeholder="Find a driver" aria-label="Find a driver">
+    </div>
+    <p class="note" id="sub"></p>
+    <section id="rank"></section>
+    <section id="compare" hidden></section>
+    <details>
+      <summary>How the rankings are made</summary>
+      <p><b>Data.</b> Every World Championship race and qualifying session since 1950, from F1DB with the latest races from Ergast/Jolpica, cross-checked on every build (points against the standings since 1991, career totals against the official records, finishing orders between the two databases). The Indianapolis 500 (part of the championship 1950–60) is left out. Ranked: drivers with 40+ starts or a world title.</p>
+      <p><b>Results</b> is achievement. Titles 30%, wins 22%, points 16% (today's 25-18-15… system applied to every finish so eras compare), podiums 12%, poles 10%, top-three championship finishes 10%. Each season counts as if it had 20 races, so a win in a 7-race 1950s season is worth about three. Each part is scaled against the best in the pool, so 100 would be best at everything.</p>
+      <p><b>Talent</b> separates the driver from the car. One model is fitted to every race and every qualifying session: result = driver + that driver's form that season + car (constructor, entrant and year). Team-mates sharing a car pin down the driver part, and drivers who change teams chain every era together. Results are on a normal-score scale, so beating your team-mate to the win counts for more than beating him to 14th. Driver-error crashes count as last; mechanical failures, collisions and disqualifications are left out. Qualifying and race count half each. This is the same idea as the academic driver-vs-car studies (Bell et al., 2016).</p>
+      <p><b>Peak</b> is the best three-season stretch of that same rating (driver + that season's form). <b>Overall</b> = 40% results, 35% talent, 25% peak.</p>
+      <p><b>Race pace (2005+)</b> chains this site's clean-air race-pace gaps between team-mates into one rating, in % of lap time against the average driver in the data. It's the most direct speed measure, but it only exists from 2005.</p>
+      <p><b>Modern weighting</b> is your Messi-versus-Pelé switch, but measured rather than assumed. In shallow fields (works stars against amateurs and privateers) the best drivers beat their team-mates by far more, so driver ratings spread out. The model's ratings are <span id="spread"></span> spread out in the 1960s than from 1990 on. With weighting on, every rating and score is multiplied by each season's (modern spread ÷ that era's spread): <span id="factors"></span>. That's averaged over a career by starts. From 1990 on is the reference, so the factor is 1. Turn it off to see the raw numbers.</p>
+      <p><b>What it can't see.</b> A team-mate model only knows how you did against the people in your car. A driver whose team-mates were very good (Hamilton against Rosberg, Button and Russell) looks closer to them than a driver who crushed weaker ones, and long careers include the late years. Peak and results cover some of that. Results reward having the best car; talent tries not to. Neither knows about team orders, illness or which car suited whom. Treat a few points either way as a tie.</p>
+    </details>
+  </div>
+</main>
+<div class="tip" id="tip"></div>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const TABS = [
+  { id: "overall", label: "Overall", title: "The greatest of all time", lede: "Everything together: 40% what they won, 35% how good they were against the same car, 25% their best three-year peak." },
+  { id: "results", label: "Results", title: "Who won the most", lede: "Titles, wins, poles, podiums and points, with every season scaled to 20 races so short 1950s seasons aren't punished. Pure achievement: the car counts." },
+  { id: "talent", label: "Talent", title: "Who was fastest, car taken out", lede: "Every race and qualifying session since 1950 modelled as driver + car. Team-mates sharing a car pin down the driver; drivers changing teams link the eras." },
+  { id: "peak", label: "Peak", title: "Best three-year stretch", lede: "The same driver-versus-car rating, but only each driver's best three consecutive seasons. Late-career years don't drag anyone down here." },
+  { id: "pace", label: "Race pace (2005+)", title: "Clean-air race pace, 2005 on", lede: "This site's clean-air lap-time gaps to team-mates, chained into one ranking. The most direct speed measure there is, but only since 2005." },
+  { id: "mates", label: "Team-mates", title: "Beating the other car", lede: "Share of races and qualifying sessions finishing ahead of a team-mate in the same car, every team-mate of their career. Both had to finish for a race to count." },
+  { id: "compare", label: "Compare", title: "Settle it", lede: "Pick two drivers. Every measure side by side, their seasons on one chart, and their head-to-head if they shared a garage." },
+];
+let G, D = {}, tab = "overall", era = 1970, wt = true, q = "", showAll = false, A = "max-verstappen", B = "lewis-hamilton";
+const pc = x => (x * 100).toFixed(0) + "%";
+const TEAM = id => (G.meta.constructors[id] || id);
+const teamsOf = d => { const c = {}; d.seasons.forEach(s => s[1].forEach(t => c[t] = (c[t] || 0) + s[2])); return Object.entries(c).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([t]) => TEAM(t)); };
+const h2hRate = (h, k) => { const w = h[k + "w"] || 0, l = h[k + "l"] || 0; return w + l ? w / (w + l) : null; };
+const sc = (d, k) => d[(wt ? "w" : "s") + k];
+const VAL = {
+  overall: d => sc(d, "Overall"), results: d => sc(d, "Results"), talent: d => sc(d, "Talent"), peak: d => sc(d, "Peak"),
+  pace: d => d.sPace, mates: d => { const h = d.h2h, n = (h.rw || 0) + (h.rl || 0) + (h.qw || 0) + (h.ql || 0); return n >= 60 ? ((h.rw || 0) + (h.qw || 0)) / n * 100 : null; },
+};
+const STATS = {
+  overall: d => `Results <b>${fmt(sc(d, "Results"))}</b> · Talent <b>${fmt(sc(d, "Talent"))}</b> · Peak <b>${fmt(sc(d, "Peak"))}</b><br>${d.titles} title${d.titles === 1 ? "" : "s"}, ${d.wins} wins`,
+  results: d => `<b>${d.titles}</b> titles · <b>${d.wins}</b> wins · <b>${d.poles}</b> poles<br>${d.podiums} podiums · ${d.starts} starts · win ${pc(d.wins / d.starts)}`,
+  talent: d => `Race <b>${sg(d.tRace)}</b> · Qualifying <b>${sg(d.tQuali)}</b><br>Beat team-mate: races ${pcN(h2hRate(d.h2h, "r"))}, quali ${pcN(h2hRate(d.h2h, "q"))}`,
+  peak: d => `Best stretch <b>${d.peakYears ? d.peakYears[0] + "–" + String(d.peakYears[1]).slice(2) : "–"}</b><br>${d.titles} title${d.titles === 1 ? "" : "s"} · career ${d.years[0]}–${d.years[1]}`,
+  pace: d => `<b>${d.pace.v > 0 ? "+" : ""}${d.pace.v.toFixed(2)}%</b> vs the average driver<br>${d.pace.n} races of team-mate gaps`,
+  mates: d => `Races <b>${d.h2h.rw || 0}–${d.h2h.rl || 0}</b> · Quali <b>${d.h2h.qw || 0}–${d.h2h.ql || 0}</b><br>${d.mates} team-mates`,
+};
+const fmt = v => v == null ? "–" : v.toFixed(0);
+const sg = v => v == null ? "–" : (v > 0 ? "+" : "") + v.toFixed(2);
+const pcN = v => v == null ? "–" : pc(v);
+const VALTXT = { mates: v => v.toFixed(0) + "%" };
+
+// ---------- tabs and controls
+$("tabs").innerHTML = TABS.map(t => `<button class="tab" role="tab" id="t-${t.id}" data-id="${t.id}" aria-selected="false">${esc(t.label)}</button>`).join("");
+$("tabs").addEventListener("click", e => { const b = e.target.closest(".tab"); if (b) { tab = b.dataset.id; showAll = false; go(); } });
+$("controls").addEventListener("click", e => {
+  const b = e.target.closest(".chip"); if (!b || b.disabled) return;
+  if (b.dataset.era != null) era = +b.dataset.era; else if (b.id === "wt") wt = !wt;
+  showAll = false; go();
+});
+$("q").addEventListener("input", e => { q = e.target.value.trim().toLowerCase(); render(); });
+
+// header lock: the tallest title/lede of all tabs, so switching never moves the page
+const lockHead = () => {
+  const h = $("title"), l = $("lede"), box = h.parentNode, ph = h.cloneNode(), pl = l.cloneNode();
+  [ph, pl].forEach(x => { x.removeAttribute("id"); x.style.cssText = "position:absolute;visibility:hidden;left:0;right:0;min-height:0"; });
+  box.style.position = "relative"; box.append(ph, pl); let mh = 0, ml = 0;
+  TABS.forEach(t => { ph.textContent = t.title; pl.textContent = t.lede; mh = Math.max(mh, Math.ceil(ph.getBoundingClientRect().height)); ml = Math.max(ml, Math.ceil(pl.getBoundingClientRect().height)); });
+  ph.remove(); pl.remove(); h.style.minHeight = mh + "px"; l.style.minHeight = ml + "px";
+};
+let rz; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { lockHead(); G && lockSub(); }, 120); });
+
+// the line under the controls, for any tab / era / weighting (also used to lock its height)
+const countFor = (t, e) => G.drivers.filter(d => d.years[1] >= e && (t !== "pace" || d.pace) && VAL[t](d) != null).length;
+const subFor = (t, e, w) => t === "compare" ? "Scores follow the Modern weighting switch above. Talent and peak need 20+ races in the model; race pace needs both drivers in the 2005+ data." :
+  t === "pace" ? `${countFor(t, 0)} drivers with 15+ races of clean-air team-mate gaps since 2005.` :
+  t === "mates" ? `${countFor(t, e)} drivers with 60+ comparisons against team-mates${e ? ", raced " + e + " or later" : ""}. Raw, no weighting: beating a weak team-mate counts the same as beating a great one.` :
+  `${countFor(t, e)} drivers${e ? " who raced in " + e + " or later" : " since 1950"}. ${w ? "Modern weighting on: older eras scaled by how shallow their fields were." : "Modern weighting off: raw model numbers."} Scores are out of 100 against the best in the full pool.`;
+const lockSub = () => {
+  const el = $("sub"), ph = el.cloneNode(); ph.removeAttribute("id"); ph.style.cssText = "position:absolute;visibility:hidden;left:0;right:0;min-height:0;margin:0";
+  el.parentNode.style.position = "relative"; el.parentNode.append(ph); let m = 0; const W0 = wt;
+  TABS.forEach(t => [0, 1970, 1990, 2005].forEach(e => [true, false].forEach(w => { wt = w; ph.textContent = subFor(t.id, e, w); m = Math.max(m, Math.ceil(ph.getBoundingClientRect().height)); })));
+  wt = W0; ph.remove(); el.style.minHeight = m + "px";
+};
+
+// ---------- ranking list
+const pool = () => G.drivers.filter(d => d.years[1] >= era && (tab !== "pace" || d.pace));
+const render = () => {
+  TABS.forEach(t => $("t-" + t.id).setAttribute("aria-selected", t.id === tab));
+  const T = TABS.find(t => t.id === tab); $("title").textContent = T.title; $("lede").textContent = T.lede;
+  document.querySelectorAll("[data-era]").forEach(b => { b.setAttribute("aria-pressed", +b.dataset.era === era); b.disabled = tab === "pace" || tab === "compare"; });
+  $("wt").setAttribute("aria-pressed", wt); $("wt").disabled = tab === "pace" || tab === "mates";
+  $("q").disabled = tab === "compare";
+  $("rank").hidden = tab === "compare"; $("compare").hidden = tab !== "compare";
+  $("sub").textContent = subFor(tab, era, wt);
+  if (tab === "compare") { drawCompare(); return; }
+  const f = VAL[tab];
+  let rows = pool().map(d => [d, f(d)]).filter(r => r[1] != null).sort((a, b) => b[1] - a[1]);
+  const all = rows.length, mx = Math.max(...rows.map(r => r[1]));
+  rows = rows.map((r, i) => [...r, i + 1]);
+  if (q) rows = rows.filter(([d]) => d.name.toLowerCase().includes(q));
+  const shown = showAll || q ? rows : rows.slice(0, 30);
+  $("rank").innerHTML = `<div class="row hd"><span class="rk">#</span><span>Driver</span><span>Score</span><span class="val" style="font-size:12px">${tab === "mates" ? "Won" : tab === "pace" ? "Rating" : "Score"}</span><span></span><span></span></div>` +
+    `<div class="list">` + shown.map(([d, v, rk]) => `<div class="row"><span class="rk">${rk}</span>
+      <span class="nm"><b>${esc(d.name)}</b><small>${esc(d.nat || "")} · ${d.years[0]}–${d.years[1] === G.meta.season.year ? "now" : d.years[1]} · ${esc(teamsOf(d).join(", "))}</small></span>
+      <span class="bar"><span class="track"><i style="width:${Math.max(1, v / mx * 100)}%"></i></span></span>
+      <span class="val">${VALTXT[tab] ? VALTXT[tab](v) : v.toFixed(0)}</span>
+      <span class="st">${STATS[tab](d)}</span>
+      <span class="act"><button data-cmp="${d.id}">Compare</button></span></div>`).join("") + `</div>` +
+    (!q && !showAll && rows.length > 30 ? `<button class="chip more" id="more">Show all ${rows.length}</button>` : "") + (q && !rows.length ? `<p class="note">No ranked driver matches “${esc(q)}”.</p>` : "");
+  const m = $("more"); if (m) m.onclick = () => { showAll = true; render(); };
+};
+$("rank").addEventListener("click", e => { const b = e.target.closest("[data-cmp]"); if (!b) return; const id = b.dataset.cmp; if (id !== A) { B = A; A = id; } tab = "compare"; go(); scrollTo({ top: 0 }); });
+
+// ---------- compare
+const METRICS = [
+  ["Overall score", d => sc(d, "Overall"), v => fmt(v)],
+  ["Results score", d => sc(d, "Results"), v => fmt(v)],
+  ["Talent score", d => sc(d, "Talent"), v => fmt(v), "driver vs car, career"],
+  ["Peak score", d => sc(d, "Peak"), v => fmt(v), "best three seasons"],
+  ["Race pace, 2005+", d => d.pace ? d.pace.v : null, v => (v > 0 ? "+" : "") + v.toFixed(2) + "%", "clean air, vs average driver"],
+  ["World titles", d => d.titles, v => v],
+  ["Wins", d => d.wins, v => v],
+  ["Win rate", d => d.wins / d.starts, v => pc(v)],
+  ["Poles", d => d.poles, v => v],
+  ["Podium rate", d => d.podiums / d.starts, v => pc(v)],
+  ["Wins on 20-race seasons", d => d.eq.wins, v => v.toFixed(0), "short seasons scaled up"],
+  ["Beat team-mate (races)", d => h2hRate(d.h2h, "r"), v => pc(v), "both finished"],
+  ["Beat team-mate (quali)", d => h2hRate(d.h2h, "q"), v => pc(v)],
+  ["Starts", d => d.starts, v => v, "longevity, not counted as a win"],
+];
+const drawCompare = () => {
+  const opts = [...G.drivers].sort((a, b) => a.name.localeCompare(b.name)).map(d => `<option value="${d.id}">${esc(d.name)} (${d.years[0]}–${String(d.years[1]).slice(2)})</option>`).join("");
+  const a = D[A], b = D[B];
+  let wa = 0, wb = 0;
+  const rows = METRICS.map(([k, f, fm, note], i) => {
+    const va = f(a), vb = f(b); const scored = i !== METRICS.length - 1 && va != null && vb != null && va !== vb;
+    if (scored) { if (va > vb) wa++; else wb++; }
+    return `<tr><td class="v a${scored && va > vb ? " win" : ""}">${va == null ? "–" : esc(fm(va))}</td><td class="k">${esc(k)}${note ? `<small>${esc(note)}</small>` : ""}</td><td class="v b${scored && vb > va ? " win" : ""}">${vb == null ? "–" : esc(fm(vb))}</td></tr>`;
+  }).join("");
+  const oa = sc(a, "Overall"), ob = sc(b, "Overall");
+  const sn = d => d.name.split(" ").slice(-1)[0], cw = wa === wb ? `they split the categories ${wa}–${wb}` : `${sn(wa > wb ? a : b)} wins ${Math.max(wa, wb)} of ${wa + wb} categories`;
+  const lead = oa == null || ob == null ? cw[0].toUpperCase() + cw.slice(1) : Math.abs(oa - ob) < 2 ? `Dead heat overall (${fmt(oa)}–${fmt(ob)}); ${cw}` :
+    `${sn(oa > ob ? a : b)} leads overall ${fmt(Math.max(oa, ob))}–${fmt(Math.min(oa, ob))}; ${(oa > ob) === (wa > wb) || wa === wb ? cw : "but " + cw}`;
+  const key = [A, B].sort().join("|"), tm = G.meta.teammates[key];
+  let tmTxt = "";
+  if (tm) { const fa = A < B; const [ra, rb, qa, qb] = fa ? tm : [tm[1], tm[0], tm[3], tm[2]]; tmTxt = `As team-mates: ${a.name.split(" ").slice(-1)} ahead in ${ra} of ${ra + rb} races both finished and ${qa} of ${qa + qb} qualifying sessions.`; }
+  $("compare").innerHTML = `<div class="cmp"><label class="a">Driver A<select id="ca">${opts}</select></label><button class="swap" id="sw" type="button">⇄ Swap</button><label class="b">Driver B<select id="cb">${opts}</select></label></div>
+    <p class="verdict">${esc(lead)}.</p>
+    <p class="note" style="min-height:1.5em">${esc(tmTxt || "They were never team-mates.")}</p>
+    <div class="two"><div><table class="mt"><tbody>${rows}</tbody></table></div>
+    <div><h2>Season by season</h2><p class="note">Driver-versus-car rating each season (0 = an average driver in the same car)${wt ? ", scaled by modern weighting" : ""}. Rings = title seasons.</p><div class="chart" id="ch"></div>
+    <div class="key"><span><i style="background:var(--s1)"></i>${esc(a.name)}</span><span><i style="background:var(--s2)"></i>${esc(b.name)}</span></div></div></div>`;
+  $("ca").value = A; $("cb").value = B;
+  $("ca").onchange = e => { A = e.target.value; go(); }; $("cb").onchange = e => { B = e.target.value; go(); };
+  $("sw").onclick = () => { [A, B] = [B, A]; go(); };
+  drawChart(a, b);
+};
+const depth = y => { const f = G.meta.depth.factor, ks = Object.keys(f).map(Number).sort((a, b) => a - b), m = ks.map(k => k + 5);
+  if (y <= m[0]) return f[ks[0]]; if (y >= m[m.length - 1]) return f[ks[ks.length - 1]];
+  for (let i = 1; i < m.length; i++) if (y <= m[i]) { const t = (y - m[i - 1]) / (m[i] - m[i - 1]); return f[ks[i - 1]] + t * (f[ks[i]] - f[ks[i - 1]]); } };
+const drawChart = (a, b) => {
+  const W = 620, H = 300, L = 40, R = 70, T = 14, Bm = 28;
+  const ser = [a, b].map(d => d.seasons.filter(s => s[7] != null).map(s => ({ y: s[0], v: s[7] * (wt ? depth(s[0]) : 1), s, d })));
+  const all = ser.flat(); if (!all.length) { $("ch").innerHTML = `<p class="note">No season ratings.</p>`; return; }
+  let y0 = Math.min(...all.map(p => p.y)), y1 = Math.max(...all.map(p => p.y)); if (y0 === y1) { y0--; y1++; }
+  let v0 = Math.min(0, ...all.map(p => p.v)), v1 = Math.max(...all.map(p => p.v)); const pad = (v1 - v0) * 0.08 || 0.1; v0 -= pad; v1 += pad;
+  const X = y => L + (y - y0) / (y1 - y0) * (W - L - R), Y = v => T + (1 - (v - v0) / (v1 - v0)) * (H - T - Bm);
+  const step = (y1 - y0) > 30 ? 10 : (y1 - y0) > 12 ? 5 : 2, ticks = []; for (let y = Math.ceil(y0 / step) * step; y <= y1; y += step) ticks.push(y);
+  const vt = [], vs = (v1 - v0) > 1.2 ? 0.5 : 0.25; for (let v = Math.ceil(v0 / vs) * vs; v <= v1; v += vs) vt.push(+v.toFixed(2));
+  const cols = ["var(--s1)", "var(--s2)"];
+  let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Season ratings of ${esc(a.name)} and ${esc(b.name)}">` +
+    vt.map(v => `<line class="gl" x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}"${v === 0 ? ' style="stroke:var(--mute);stroke-dasharray:3 3"' : ""}/><text class="ax" x="${L - 6}" y="${Y(v) + 4}" text-anchor="end">${v > 0 ? "+" : ""}${v}</text>`).join("") +
+    ticks.map(y => `<text class="ax" x="${X(y)}" y="${H - 8}" text-anchor="middle">${y}</text>`).join("");
+  ser.forEach((pts, i) => {
+    // break the line across gaps of more than one year
+    let dstr = ""; pts.forEach((p, j) => { dstr += (j && p.y - pts[j - 1].y === 1 ? "L" : "M") + X(p.y).toFixed(1) + " " + Y(p.v).toFixed(1); });
+    svg += `<path class="ln" d="${dstr}" stroke="${cols[i]}"/>` + pts.map(p => `<circle cx="${X(p.y)}" cy="${Y(p.v)}" r="${p.s[6] === 1 ? 6 : 4}" fill="${p.s[6] === 1 ? "var(--bg)" : cols[i]}" stroke="${cols[i]}" stroke-width="${p.s[6] === 1 ? 2.5 : 2}" style="stroke:${cols[i]};paint-order:stroke"/>`).join("");
+    const last = pts[pts.length - 1]; if (last) svg += `<text class="dl" x="${X(last.y) + 8}" y="${Y(last.v) + 4}">${esc(last.d.name.split(" ").slice(-1)[0])}</text>`;
+  });
+  svg += `<rect id="hov" x="${L}" y="${T}" width="${W - L - R}" height="${H - T - Bm}" fill="transparent"/></svg>`;
+  $("ch").innerHTML = svg;
+  const tip = $("tip"), r = $("hov"), sv = $("ch").querySelector("svg");
+  r.addEventListener("mousemove", e => {
+    const bb = sv.getBoundingClientRect(), x = (e.clientX - bb.left) / bb.width * W, yr = Math.round(y0 + (x - L) / (W - L - R) * (y1 - y0));
+    const hits = ser.map(pts => pts.find(p => p.y === yr)).filter(Boolean);
+    if (!hits.length) { tip.style.opacity = 0; return; }
+    tip.innerHTML = `<b>${yr}</b>` + hits.map(p => `<br>${esc(p.d.name.split(" ").slice(-1)[0])}: ${p.v > 0 ? "+" : ""}${p.v.toFixed(2)} · ${esc(p.s[1].map(TEAM).join("/"))} · ${p.s[6] ? "P" + p.s[6] : "–"} in WDC · ${p.s[3]} win${p.s[3] === 1 ? "" : "s"}`).join("");
+    tip.style.left = Math.min(scrollX + e.clientX + 14, scrollX + document.documentElement.clientWidth - 240) + "px"; tip.style.top = (scrollY + e.clientY + 14) + "px"; tip.style.opacity = 1;
+  });
+  r.addEventListener("mouseleave", () => tip.style.opacity = 0);
+};
+
+// ---------- state in the URL: #tab/era/w  or  #compare/a/b
+const go = () => { const h = tab === "compare" ? `compare/${A}/${B}/${wt ? "w" : "raw"}` : `${tab}/${era}/${wt ? "w" : "raw"}`; try { history.replaceState(null, "", "#" + h); } catch (e) {} render(); };
+const fromHash = () => {
+  const p = location.hash.slice(1).split("/");
+  if (TABS.some(t => t.id === p[0])) tab = p[0];
+  if (tab === "compare") { if (D[p[1]]) A = p[1]; if (D[p[2]]) B = p[2]; wt = p[3] !== "raw"; }
+  else { if (p[1] != null && [0, 1970, 1990, 2005].includes(+p[1])) era = +p[1]; if (p[2]) wt = p[2] !== "raw"; }
+  render();
+};
+fetch("data/goat.json").then(r => r.json()).then(j => {
+  G = j; G.drivers.forEach(d => D[d.id] = d);
+  if (!D[A]) A = G.drivers[0].id; if (!D[B]) B = G.drivers[1].id;
+  const f = G.meta.depth.factor, sp = G.meta.depth.spread;
+  $("spread").textContent = sp["1960"] && G.meta.depth.reference ? `about ${(sp["1960"] / G.meta.depth.reference).toFixed(1)}×` : "more";
+  $("factors").textContent = Object.entries(f).map(([k, v]) => `${k}s ×${(+v).toFixed(2)}`).join(", ");
+  lockHead(); lockSub(); if (document.fonts) document.fonts.ready.then(() => { lockHead(); lockSub(); });
+  addEventListener("hashchange", fromHash); fromHash();
+}).catch(e => { console.error(e); $("lede").textContent = "Couldn't load the rankings data."; });
+}
+</script>
+</body>
+</html>

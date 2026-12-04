@@ -20,6 +20,8 @@ tpl, model = open(J("src", "luck", "app.template.html")).read(), open(J("src", "
 for y in luck:
     data = open(J("src", "luck", f"data_{y}.js")).read()
     write(f"luck/{y}/index.html", tpl.replace("/*DATA*/", data).replace("/*MODEL*/", model).replace("<!--SITENAV-->", navblock(2, "luck", y)))
+if os.path.exists(J("src", "goat.template.html")):
+    write("goat/index.html", open(J("src", "goat.template.html")).read().replace("<!--SITENAV-->", navblock(1, "goat", latest)))
 redirect = lambda to, title: f'<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>{title}</title><meta http-equiv="refresh" content="0; url={to}"><link rel="canonical" href="{to}"></head><body><a href="{to}">{title}</a></body></html>\n'
 write("index.html", redirect("pace/", "F1 stats"))
 write("luck/index.html", redirect(f"{luck[-1]}/", "F1 bad luck standings"))

@@ -42,4 +42,8 @@ for y in years:
     run(P("pipeline", "takeaways.py"), P("pace", "data", y, "summary.json"), y)
     shutil.copy(os.path.join(build, "laps.json"), P("pace", "data", y, "laps.json"))
 run(P("pipeline", "combine.py"), P("pace", "data", "allyears.json"), *sorted(glob.glob(P("pace", "data", "*", "summary.json"))))
+# history back end (every season since 1950), its cross-check, and the GOAT ratings
+run(P("pipeline", "history.py"), racedata(), P("history"))
+run(P("pipeline", "history_check.py"), P("history"), racedata(), P("history", "crosscheck.json"))
+run(P("pipeline", "goat.py"), P("history"), P("pace", "data", "allyears.json"), P("goat", "data", "goat.json"))
 run(P("pipeline", "build_site.py"))

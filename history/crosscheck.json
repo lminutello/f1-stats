@@ -1,0 +1,1233 @@
+{
+ "points": [],
+ "totals": [],
+ "ergast": [
+  {
+   "year": 1950,
+   "race": "British Grand Prix",
+   "f1db": [
+    "nino-farina",
+    "luigi-fagioli",
+    "reg-parnell",
+    "yves-giraud-cabantous",
+    "louis-rosier",
+    "bob-gerard",
+    "cuth-harrison",
+    "philippe-etancelin",
+    "david-hampshire",
+    "joe-fry",
+    "brian-shawe-taylor"
+   ],
+   "ergast": [
+    "nino-farina",
+    "luigi-fagioli",
+    "reg-parnell",
+    "yves-giraud-cabantous",
+    "louis-rosier",
+    "bob-gerard",
+    "cuth-harrison",
+    "philippe-etancelin",
+    "david-hampshire",
+    "brian-shawe-taylor",
+    "joe-fry"
+   ],
+   "firstDiff": [
+    [
+     10,
+     "joe-fry",
+     "brian-shawe-taylor"
+    ],
+    [
+     11,
+     "brian-shawe-taylor",
+     "joe-fry"
+    ]
+   ]
+  },
+  {
+   "year": 1950,
+   "race": "Indianapolis 500",
+   "f1db": [
+    "johnnie-parsons",
+    "bill-holland",
+    "mauri-rose",
+    "cecil-green",
+    "joie-chitwood",
+    "tony-bettenhausen",
+    "lee-wallard",
+    "walt-faulkner",
+    "george-connor",
+    "paul-russo",
+    "pat-flaherty"
+   ],
+   "ergast": [
+    "johnnie-parsons",
+    "bill-holland",
+    "mauri-rose",
+    "cecil-green",
+    "joie-chitwood",
+    "tony-bettenhausen",
+    "lee-wallard",
+    "tony-crook",
+    "george-connor",
+    "paul-russo",
+    "pat-flaherty"
+   ],
+   "firstDiff": [
+    [
+     8,
+     "walt-faulkner",
+     "tony-crook"
+    ]
+   ]
+  },
+  {
+   "year": 1950,
+   "race": "French Grand Prix",
+   "f1db": [
+    "juan-manuel-fangio",
+    "luigi-fagioli",
+    "peter-whitehead",
+    "robert-manzon",
+    "philippe-etancelin",
+    "eugene-chaboud",
+    "charles-pozzi",
+    "louis-rosier",
+    "nino-farina",
+    "yves-giraud-cabantous"
+   ],
+   "ergast": [
+    "juan-manuel-fangio",
+    "luigi-fagioli",
+    "peter-whitehead",
+    "robert-manzon",
+    "philippe-etancelin",
+    "eugene-chaboud",
+    "louis-rosier",
+    "charles-pozzi",
+    "nino-farina",
+    "yves-giraud-cabantous"
+   ],
+   "firstDiff": [
+    [
+     7,
+     "charles-pozzi",
+     "louis-rosier"
+    ],
+    [
+     8,
+     "louis-rosier",
+     "charles-pozzi"
+    ]
+   ]
+  },
+  {
+   "year": 1951,
+   "race": "Indianapolis 500",
+   "f1db": [
+    "lee-wallard",
+    "mike-nazaruk",
+    "jack-mcgrath",
+    "manny-ayulo",
+    "andy-linden",
+    "bobby-ball",
+    "henry-banks",
+    "carl-forberg",
+    "duane-carter",
+    "tony-bettenhausen",
+    "duke-nalon"
+   ],
+   "ergast": [
+    "lee-wallard",
+    "mike-nazaruk",
+    "jack-mcgrath",
+    "manny-ayulo",
+    "andy-linden",
+    "bobby-ball",
+    "henry-banks",
+    "carl-forberg",
+    "duane-carter"
+   ],
+   "firstDiff": []
+  },
+  {
+   "year": 1953,
+   "race": "Indianapolis 500",
+   "f1db": [
+    "bill-vukovich",
+    "art-cross",
+    "sam-hanks",
+    "duane-carter",
+    "fred-agabashian",
+    "paul-russo",
+    "jack-mcgrath",
+    "jimmy-daywalt",
+    "jim-rathmann",
+    "eddie-johnson",
+    "ernie-mccoy",
+    "tony-bettenhausen",
+    "chuck-stevenson",
+    "gene-hartley",
+    "jimmy-davies"
+   ],
+   "ergast": [
+    "bill-vukovich",
+    "art-cross",
+    "sam-hanks",
+    "duane-carter",
+    "paul-russo",
+    "fred-agabashian",
+    "jack-mcgrath",
+    "jimmy-daywalt",
+    "jim-rathmann",
+    "eddie-johnson",
+    "ernie-mccoy",
+    "tony-bettenhausen",
+    "chuck-stevenson",
+    "gene-hartley",
+    "jimmy-davies"
+   ],
+   "firstDiff": [
+    [
+     5,
+     "fred-agabashian",
+     "paul-russo"
+    ],
+    [
+     6,
+     "paul-russo",
+     "fred-agabashian"
+    ]
+   ]
+  },
+  {
+   "year": 1954,
+   "race": "Indianapolis 500",
+   "f1db": [
+    "bill-vukovich",
+    "jimmy-bryan",
+    "jack-mcgrath",
+    "troy-ruttman",
+    "duane-carter",
+    "mike-nazaruk",
+    "fred-agabashian",
+    "don-freeland",
+    "paul-russo",
+    "jerry-hoyt",
+    "larry-crockett",
+    "cal-niday"
+   ],
+   "ergast": [
+    "bill-vukovich",
+    "jimmy-bryan",
+    "jack-mcgrath",
+    "troy-ruttman",
+    "duane-carter",
+    "mike-nazaruk",
+    "fred-agabashian",
+    "don-freeland",
+    "jerry-hoyt",
+    "paul-russo",
+    "larry-crockett",
+    "cal-niday"
+   ],
+   "firstDiff": [
+    [
+     9,
+     "paul-russo",
+     "jerry-hoyt"
+    ],
+    [
+     10,
+     "jerry-hoyt",
+     "paul-russo"
+    ]
+   ]
+  },
+  {
+   "year": 1954,
+   "race": "Belgian Grand Prix",
+   "f1db": [
+    "juan-manuel-fangio",
+    "maurice-trintignant",
+    "stirling-moss",
+    "mike-hawthorn",
+    "jose-froilan-gonzalez",
+    "andre-pilette",
+    "birabongse-bhanudej",
+    "sergio-mantovani"
+   ],
+   "ergast": [
+    "juan-manuel-fangio",
+    "maurice-trintignant",
+    "stirling-moss",
+    "jose-froilan-gonzalez",
+    "mike-hawthorn",
+    "andre-pilette",
+    "birabongse-bhanudej",
+    "sergio-mantovani"
+   ],
+   "firstDiff": [
+    [
+     4,
+     "mike-hawthorn",
+     "jose-froilan-gonzalez"
+    ],
+    [
+     5,
+     "jose-froilan-gonzalez",
+     "mike-hawthorn"
+    ]
+   ]
+  },
+  {
+   "year": 1955,
+   "race": "Argentine Grand Prix",
+   "f1db": [
+    "juan-manuel-fangio",
+    "jose-froilan-gonzalez",
+    "nino-farina",
+    "maurice-trintignant",
+    "nino-farina",
+    "maurice-trintignant",
+    "umberto-maglioli",
+    "hans-herrmann",
+    "karl-kling",
+    "stirling-moss",
+    "roberto-mieres",
+    "harry-schell",
+    "jean-behra",
+    "luigi-musso",
+    "sergio-mantovani",
+    "harry-schell"
+   ],
+   "ergast": [
+    "juan-manuel-fangio",
+    "jose-froilan-gonzalez",
+    "nino-farina",
+    "maurice-trintignant",
+    "maurice-trintignant",
+    "umberto-maglioli",
+    "nino-farina",
+    "hans-herrmann",
+    "stirling-moss",
+    "karl-kling",
+    "roberto-mieres",
+    "harry-schell",
+    "jean-behra",
+    "luigi-musso",
+    "sergio-mantovani",
+    "harry-schell"
+   ],
+   "firstDiff": [
+    [
+     5,
+     "nino-farina",
+     "maurice-trintignant"
+    ],
+    [
+     6,
+     "maurice-trintignant",
+     "umberto-maglioli"
+    ],
+    [
+     7,
+     "umberto-maglioli",
+     "nino-farina"
+    ]
+   ]
+  },
+  {
+   "year": 1955,
+   "race": "Indianapolis 500",
+   "f1db": [
+    "bob-sweikert",
+    "tony-bettenhausen",
+    "paul-russo",
+    "jimmy-davies",
+    "johnny-thomson",
+    "walt-faulkner",
+    "bill-homeier",
+    "andy-linden",
+    "al-herman",
+    "pat-oconnor",
+    "jimmy-daywalt",
+    "pat-flaherty"
+   ],
+   "ergast": [
+    "bob-sweikert",
+    "tony-bettenhausen",
+    "paul-russo",
+    "jimmy-davies",
+    "johnny-thomson",
+    "tony-crook",
+    "bill-homeier",
+    "andy-linden",
+    null,
+    "pat-oconnor",
+    "jimmy-daywalt",
+    "pat-flaherty"
+   ],
+   "firstDiff": [
+    [
+     6,
+     "walt-faulkner",
+     "tony-crook"
+    ],
+    [
+     9,
+     "al-herman",
+     null
+    ]
+   ]
+  },
+  {
+   "year": 1956,
+   "race": "Monaco Grand Prix",
+   "f1db": [
+    "stirling-moss",
+    "peter-collins",
+    "juan-manuel-fangio",
+    "jean-behra",
+    "juan-manuel-fangio",
+    "eugenio-castellotti",
+    "hermano-da-silva-ramos",
+    "elie-bayol",
+    "andre-pilette",
+    "cesare-perdisa",
+    "horace-gould"
+   ],
+   "ergast": [
+    "stirling-moss",
+    "peter-collins",
+    "juan-manuel-fangio",
+    "jean-behra",
+    "eugenio-castellotti",
+    "juan-manuel-fangio",
+    "hermano-da-silva-ramos",
+    "elie-bayol",
+    "andre-pilette",
+    "cesare-perdisa",
+    null
+   ],
+   "firstDiff": [
+    [
+     5,
+     "juan-manuel-fangio",
+     "eugenio-castellotti"
+    ],
+    [
+     6,
+     "eugenio-castellotti",
+     "juan-manuel-fangio"
+    ],
+    [
+     11,
+     "horace-gould",
+     null
+    ]
+   ]
+  },
+  {
+   "year": 1956,
+   "race": "Indianapolis 500",
+   "f1db": [
+    "pat-flaherty",
+    "sam-hanks",
+    "don-freeland",
+    "johnnie-parsons",
+    "dick-rathmann",
+    "bob-sweikert",
+    "bob-veith",
+    "rodger-ward",
+    "jimmy-reece",
+    "cliff-griffith"
+   ],
+   "ergast": [
+    "pat-flaherty",
+    "sam-hanks",
+    "don-freeland",
+    "johnnie-parsons",
+    null,
+    "bob-sweikert",
+    null,
+    "rodger-ward",
+    "jimmy-reece",
+    "cliff-griffith"
+   ],
+   "firstDiff": [
+    [
+     5,
+     "dick-rathmann",
+     null
+    ],
+    [
+     7,
+     "bob-veith",
+     null
+    ]
+   ]
+  },
+  {
+   "year": 1956,
+   "race": "British Grand Prix",
+   "f1db": [
+    "juan-manuel-fangio",
+    "alfonso-de-portago",
+    "peter-collins",
+    "jean-behra",
+    "jack-fairman",
+    "horace-gould",
+    "luigi-villoresi",
+    "cesare-perdisa",
+    "paco-godia",
+    "robert-manzon",
+    "eugenio-castellotti",
+    "alfonso-de-portago"
+   ],
+   "ergast": [
+    "juan-manuel-fangio",
+    "alfonso-de-portago",
+    "peter-collins",
+    "jean-behra",
+    "jack-fairman",
+    null,
+    "luigi-villoresi",
+    "cesare-perdisa",
+    "paco-godia",
+    "robert-manzon",
+    "eugenio-castellotti",
+    "alfonso-de-portago"
+   ],
+   "firstDiff": [
+    [
+     6,
+     "horace-gould",
+     null
+    ]
+   ]
+  },
+  {
+   "year": 1957,
+   "race": "Argentine Grand Prix",
+   "f1db": [
+    "juan-manuel-fangio",
+    "jean-behra",
+    "carlos-menditeguy",
+    "harry-schell",
+    "alfonso-de-portago",
+    "jose-froilan-gonzalez",
+    "cesare-perdisa",
+    "peter-collins",
+    "wolfgang-von-trips",
+    "jo-bonnier",
+    "stirling-moss",
+    "alejandro-de-tomaso",
+    "luigi-piotti"
+   ],
+   "ergast": [
+    "juan-manuel-fangio",
+    "jean-behra",
+    "carlos-menditeguy",
+    "harry-schell",
+    "alfonso-de-portago",
+    "jose-froilan-gonzalez",
+    "peter-collins",
+    "cesare-perdisa",
+    "wolfgang-von-trips",
+    "jo-bonnier",
+    "stirling-moss",
+    "alejandro-de-tomaso",
+    "luigi-piotti"
+   ],
+   "firstDiff": [
+    [
+     7,
+     "cesare-perdisa",
+     "peter-collins"
+    ],
+    [
+     8,
+     "peter-collins",
+     "cesare-perdisa"
+    ]
+   ]
+  },
+  {
+   "year": 1957,
+   "race": "Monaco Grand Prix",
+   "f1db": [
+    "juan-manuel-fangio",
+    "tony-brooks",
+    "masten-gregory",
+    "stuart-lewis-evans",
+    "maurice-trintignant",
+    "jack-brabham",
+    "wolfgang-von-trips",
+    "mike-hawthorn"
+   ],
+   "ergast": [
+    "juan-manuel-fangio",
+    "tony-brooks",
+    "masten-gregory",
+    "stuart-lewis-evans",
+    "maurice-trintignant",
+    "jack-brabham"
+   ],
+   "firstDiff": []
+  },
+  {
+   "year": 1957,
+   "race": "Indianapolis 500",
+   "f1db": [
+    "sam-hanks",
+    "jim-rathmann",
+    "jimmy-bryan",
+    "paul-russo",
+    "andy-linden",
+    "johnny-boyd",
+    "marshall-teague",
+    "pat-oconnor",
+    "bob-veith",
+    "gene-hartley"
+   ],
+   "ergast": [
+    "sam-hanks",
+    "jim-rathmann",
+    "jimmy-bryan",
+    "paul-russo",
+    "andy-linden",
+    "johnny-boyd",
+    "marshall-teague",
+    "pat-oconnor",
+    null,
+    "gene-hartley"
+   ],
+   "firstDiff": [
+    [
+     9,
+     "bob-veith",
+     null
+    ]
+   ]
+  },
+  {
+   "year": 1957,
+   "race": "British Grand Prix",
+   "f1db": [
+    "tony-brooks",
+    "stirling-moss",
+    "luigi-musso",
+    "mike-hawthorn",
+    "maurice-trintignant",
+    "peter-collins",
+    "roy-salvadori",
+    "bob-gerard",
+    "stuart-lewis-evans",
+    "ivor-bueb"
+   ],
+   "ergast": [
+    "tony-brooks",
+    "stirling-moss",
+    "luigi-musso",
+    "mike-hawthorn",
+    "peter-collins",
+    "maurice-trintignant",
+    "roy-salvadori",
+    "bob-gerard",
+    "stuart-lewis-evans",
+    "ivor-bueb"
+   ],
+   "firstDiff": [
+    [
+     5,
+     "maurice-trintignant",
+     "peter-collins"
+    ],
+    [
+     6,
+     "peter-collins",
+     "maurice-trintignant"
+    ]
+   ]
+  },
+  {
+   "year": 1957,
+   "race": "Italian Grand Prix",
+   "f1db": [
+    "stirling-moss",
+    "juan-manuel-fangio",
+    "wolfgang-von-trips",
+    "masten-gregory",
+    "giorgio-scarlatti",
+    "harry-schell",
+    "mike-hawthorn",
+    "tony-brooks",
+    "luigi-musso",
+    "paco-godia",
+    "horace-gould"
+   ],
+   "ergast": [
+    "stirling-moss",
+    "juan-manuel-fangio",
+    "wolfgang-von-trips",
+    "masten-gregory",
+    "giorgio-scarlatti",
+    "harry-schell",
+    "mike-hawthorn",
+    "tony-brooks",
+    "luigi-musso",
+    "paco-godia",
+    null
+   ],
+   "firstDiff": [
+    [
+     11,
+     "horace-gould",
+     null
+    ]
+   ]
+  },
+  {
+   "year": 1958,
+   "race": "Argentine Grand Prix",
+   "f1db": [
+    "stirling-moss",
+    "luigi-musso",
+    "mike-hawthorn",
+    "juan-manuel-fangio",
+    "jean-behra",
+    "harry-schell",
+    "carlos-menditeguy",
+    "paco-godia",
+    "horace-gould"
+   ],
+   "ergast": [
+    "stirling-moss",
+    "luigi-musso",
+    "mike-hawthorn",
+    "juan-manuel-fangio",
+    "jean-behra",
+    "harry-schell",
+    "carlos-menditeguy",
+    "paco-godia",
+    null
+   ],
+   "firstDiff": [
+    [
+     9,
+     "horace-gould",
+     null
+    ]
+   ]
+  },
+  {
+   "year": 1960,
+   "race": "Indianapolis 500",
+   "f1db": [
+    "jim-rathmann",
+    "rodger-ward",
+    "paul-goldsmith",
+    "don-branson",
+    "johnny-thomson",
+    "eddie-johnson",
+    "lloyd-ruby",
+    "bob-veith",
+    "bud-tingelstad",
+    "bob-christie"
+   ],
+   "ergast": [
+    "jim-rathmann",
+    "rodger-ward",
+    "paul-goldsmith",
+    "don-branson",
+    "johnny-thomson",
+    "eddie-johnson",
+    "lloyd-ruby",
+    null,
+    "bud-tingelstad",
+    "bob-christie"
+   ],
+   "firstDiff": [
+    [
+     8,
+     "bob-veith",
+     null
+    ]
+   ]
+  },
+  {
+   "year": 1962,
+   "race": "French Grand Prix",
+   "f1db": [
+    "dan-gurney",
+    "tony-maggs",
+    "richie-ginther",
+    "bruce-mclaren",
+    "john-surtees",
+    "carel-godin-de-beaufort",
+    "maurice-trintignant",
+    "trevor-taylor",
+    "graham-hill",
+    "jo-bonnier"
+   ],
+   "ergast": [
+    "dan-gurney",
+    "tony-maggs",
+    "richie-ginther",
+    "bruce-mclaren",
+    "john-surtees",
+    "carel-godin-de-beaufort",
+    "maurice-trintignant",
+    "trevor-taylor",
+    "graham-hill"
+   ],
+   "firstDiff": []
+  },
+  {
+   "year": 1964,
+   "race": "United States Grand Prix",
+   "f1db": [
+    "graham-hill",
+    "john-surtees",
+    "jo-siffert",
+    "richie-ginther",
+    "walt-hansgen",
+    "trevor-taylor",
+    "mike-spence",
+    "jim-clark",
+    "mike-hailwood"
+   ],
+   "ergast": [
+    "graham-hill",
+    "john-surtees",
+    "jo-siffert",
+    "richie-ginther",
+    "walt-hansgen",
+    "trevor-taylor",
+    "jim-clark",
+    "mike-hailwood"
+   ],
+   "firstDiff": [
+    [
+     7,
+     "mike-spence",
+     "jim-clark"
+    ],
+    [
+     8,
+     "jim-clark",
+     "mike-hailwood"
+    ]
+   ]
+  },
+  {
+   "year": 1965,
+   "race": "British Grand Prix",
+   "f1db": [
+    "jim-clark",
+    "graham-hill",
+    "john-surtees",
+    "mike-spence",
+    "jackie-stewart",
+    "dan-gurney",
+    "jo-bonnier",
+    "frank-gardner",
+    "jo-siffert",
+    "bruce-mclaren"
+   ],
+   "ergast": [
+    "jim-clark",
+    "graham-hill",
+    "john-surtees",
+    "mike-spence",
+    "jackie-stewart",
+    "dan-gurney",
+    "jo-bonnier",
+    null,
+    "jo-siffert",
+    "bruce-mclaren"
+   ],
+   "firstDiff": [
+    [
+     8,
+     "frank-gardner",
+     null
+    ]
+   ]
+  },
+  {
+   "year": 1966,
+   "race": "German Grand Prix",
+   "f1db": [
+    "jack-brabham",
+    "john-surtees",
+    "jochen-rindt",
+    "graham-hill",
+    "jackie-stewart",
+    "lorenzo-bandini",
+    "dan-gurney",
+    "jean-pierre-beltoise",
+    "hubert-hahne",
+    "jo-schlesser"
+   ],
+   "ergast": [
+    "jack-brabham",
+    "john-surtees",
+    "jochen-rindt",
+    "graham-hill",
+    "jackie-stewart",
+    "lorenzo-bandini",
+    "dan-gurney",
+    "peter-arundell"
+   ],
+   "firstDiff": [
+    [
+     8,
+     "jean-pierre-beltoise",
+     "peter-arundell"
+    ]
+   ]
+  },
+  {
+   "year": 1969,
+   "race": "German Grand Prix",
+   "f1db": [
+    "jacky-ickx",
+    "jackie-stewart",
+    "bruce-mclaren",
+    "graham-hill",
+    "henri-pescarolo",
+    "richard-attwood",
+    "kurt-ahrens-jr",
+    "rolf-stommelen",
+    "peter-westbury",
+    "xavier-perrot"
+   ],
+   "ergast": [
+    "jacky-ickx",
+    "jackie-stewart",
+    "bruce-mclaren",
+    "graham-hill",
+    "jo-siffert",
+    "jean-pierre-beltoise"
+   ],
+   "firstDiff": [
+    [
+     5,
+     "henri-pescarolo",
+     "jo-siffert"
+    ],
+    [
+     6,
+     "richard-attwood",
+     "jean-pierre-beltoise"
+    ]
+   ]
+  },
+  {
+   "year": 1979,
+   "race": "Monaco Grand Prix",
+   "f1db": [
+    "jody-scheckter",
+    "clay-regazzoni",
+    "carlos-reutemann",
+    "john-watson",
+    "patrick-depailler",
+    "jochen-mass",
+    "nelson-piquet",
+    "jean-pierre-jabouille"
+   ],
+   "ergast": [
+    "jody-scheckter",
+    "clay-regazzoni",
+    "carlos-reutemann",
+    "john-watson",
+    "patrick-depailler",
+    "jochen-mass"
+   ],
+   "firstDiff": []
+  },
+  {
+   "year": 1979,
+   "race": "United States Grand Prix",
+   "f1db": [
+    "gilles-villeneuve",
+    "rene-arnoux",
+    "didier-pironi",
+    "elio-de-angelis",
+    "hans-joachim-stuck",
+    "john-watson",
+    "emerson-fittipaldi",
+    "nelson-piquet"
+   ],
+   "ergast": [
+    "gilles-villeneuve",
+    "rene-arnoux",
+    "didier-pironi",
+    "elio-de-angelis",
+    "hans-joachim-stuck",
+    "john-watson",
+    "emerson-fittipaldi"
+   ],
+   "firstDiff": []
+  },
+  {
+   "year": 1982,
+   "race": "Austrian Grand Prix",
+   "f1db": [
+    "elio-de-angelis",
+    "keke-rosberg",
+    "jacques-laffite",
+    "patrick-tambay",
+    "niki-lauda",
+    "mauro-baldi",
+    "chico-serra",
+    "alain-prost"
+   ],
+   "ergast": [
+    "elio-de-angelis",
+    "keke-rosberg",
+    "jacques-laffite",
+    "patrick-tambay",
+    "niki-lauda",
+    "mauro-baldi",
+    "chico-serra",
+    "alain-prost",
+    "john-watson"
+   ],
+   "firstDiff": []
+  },
+  {
+   "year": 1984,
+   "race": "South African Grand Prix",
+   "f1db": [
+    "niki-lauda",
+    "alain-prost",
+    "derek-warwick",
+    "riccardo-patrese",
+    "andrea-de-cesaris",
+    "ayrton-senna",
+    "elio-de-angelis",
+    "mauro-baldi",
+    "thierry-boutsen",
+    "marc-surer"
+   ],
+   "ergast": [
+    "niki-lauda",
+    "alain-prost",
+    "derek-warwick",
+    "riccardo-patrese",
+    "andrea-de-cesaris",
+    "ayrton-senna",
+    "elio-de-angelis",
+    "mauro-baldi",
+    "marc-surer",
+    "francois-hesnault"
+   ],
+   "firstDiff": [
+    [
+     9,
+     "thierry-boutsen",
+     "marc-surer"
+    ],
+    [
+     10,
+     "marc-surer",
+     "francois-hesnault"
+    ]
+   ]
+  },
+  {
+   "year": 1984,
+   "race": "Italian Grand Prix",
+   "f1db": [
+    "niki-lauda",
+    "michele-alboreto",
+    "riccardo-patrese",
+    "stefan-johansson",
+    "jo-gartner",
+    "gerhard-berger",
+    "piercarlo-ghinzani",
+    "huub-rothengatter"
+   ],
+   "ergast": [
+    "niki-lauda",
+    "michele-alboreto",
+    "riccardo-patrese",
+    "stefan-johansson",
+    "jo-gartner",
+    "gerhard-berger",
+    "piercarlo-ghinzani",
+    "huub-rothengatter",
+    "eddie-cheever",
+    "thierry-boutsen"
+   ],
+   "firstDiff": []
+  },
+  {
+   "year": 1986,
+   "race": "San Marino Grand Prix",
+   "f1db": [
+    "alain-prost",
+    "nelson-piquet",
+    "gerhard-berger",
+    "stefan-johansson",
+    "keke-rosberg",
+    "riccardo-patrese",
+    "thierry-boutsen",
+    "martin-brundle",
+    "marc-surer"
+   ],
+   "ergast": [
+    "alain-prost",
+    "nelson-piquet",
+    "gerhard-berger",
+    "stefan-johansson",
+    "keke-rosberg",
+    "riccardo-patrese",
+    "thierry-boutsen",
+    "martin-brundle",
+    "marc-surer",
+    "michele-alboreto"
+   ],
+   "firstDiff": []
+  },
+  {
+   "year": 1987,
+   "race": "German Grand Prix",
+   "f1db": [
+    "nelson-piquet",
+    "stefan-johansson",
+    "ayrton-senna",
+    "philippe-streiff",
+    "jonathan-palmer",
+    "philippe-alliot"
+   ],
+   "ergast": [
+    "nelson-piquet",
+    "stefan-johansson",
+    "ayrton-senna",
+    "philippe-streiff",
+    "jonathan-palmer",
+    "philippe-alliot",
+    "alain-prost"
+   ],
+   "firstDiff": []
+  },
+  {
+   "year": 1995,
+   "race": "Canadian Grand Prix",
+   "f1db": [
+    "jean-alesi",
+    "rubens-barrichello",
+    "eddie-irvine",
+    "olivier-panis",
+    "michael-schumacher",
+    "gianni-morbidelli",
+    "mika-salo",
+    "luca-badoer",
+    "taki-inoue"
+   ],
+   "ergast": [
+    "jean-alesi",
+    "rubens-barrichello",
+    "eddie-irvine",
+    "olivier-panis",
+    "michael-schumacher",
+    "gianni-morbidelli",
+    "mika-salo",
+    "luca-badoer",
+    "taki-inoue",
+    "martin-brundle"
+   ],
+   "firstDiff": []
+  },
+  {
+   "year": 2002,
+   "race": "European Grand Prix",
+   "f1db": [
+    "rubens-barrichello",
+    "michael-schumacher",
+    "kimi-raikkonen",
+    "ralf-schumacher",
+    "jenson-button",
+    "felipe-massa",
+    "nick-heidfeld",
+    "jarno-trulli",
+    "olivier-panis",
+    "enrique-bernoldi"
+   ],
+   "ergast": [
+    "rubens-barrichello",
+    "michael-schumacher",
+    "kimi-raikkonen",
+    "ralf-schumacher",
+    "jenson-button",
+    "felipe-massa",
+    "nick-heidfeld",
+    "jarno-trulli",
+    "olivier-panis",
+    "pedro-de-la-rosa"
+   ],
+   "firstDiff": [
+    [
+     10,
+     "enrique-bernoldi",
+     "pedro-de-la-rosa"
+    ]
+   ]
+  },
+  {
+   "year": 2009,
+   "race": "Brazilian Grand Prix",
+   "f1db": [
+    "mark-webber",
+    "robert-kubica",
+    "lewis-hamilton",
+    "sebastian-vettel",
+    "jenson-button",
+    "kimi-raikkonen",
+    "sebastien-buemi",
+    "rubens-barrichello",
+    "kamui-kobayashi",
+    "giancarlo-fisichella"
+   ],
+   "ergast": [
+    "mark-webber",
+    "robert-kubica",
+    "lewis-hamilton",
+    "sebastian-vettel",
+    "jenson-button",
+    "kimi-raikkonen",
+    "sebastien-buemi",
+    "rubens-barrichello",
+    "heikki-kovalainen",
+    "kamui-kobayashi"
+   ],
+   "firstDiff": [
+    [
+     9,
+     "kamui-kobayashi",
+     "heikki-kovalainen"
+    ],
+    [
+     10,
+     "giancarlo-fisichella",
+     "kamui-kobayashi"
+    ]
+   ]
+  }
+ ],
+ "notes": [
+  "F1DB is the primary source. Where Ergast/Jolpica disagrees on the order below the points, spot checks found Ergast holding provisional results: e.g. 2009 Brazil, where Kovalainen's post-race 25 s penalty (9th -> 12th) is in F1DB but not in Ergast (checked against Formula1.com, Sky Sports, grandprix.com).",
+  "Before 1991 the standings use best-N-results rules and shared drives split points, so summed race points legitimately differ from the standings; only 1991 onwards is checked for exact equality.",
+  "Most remaining Ergast differences are 1950s-60s shared drives and Indianapolis 500 drivers whose Ergast record can't be matched by birth date."
+ ],
+ "summary": {
+  "pointsMismatches1991on": 0,
+  "totalsMismatches": 0,
+  "racesCompared": 1171,
+  "ergastDisagreements": 34
+ }
+}

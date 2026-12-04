@@ -1,16 +1,16 @@
 // Shared site bar. The season is the master setting: it lives in the URL of every page and is carried across sections.
-// A page sets window.SITE_PAGE = { section: "pace" | "luck", year } before loading this file.
+// A page sets window.SITE_PAGE = { section: "pace" | "luck" | "goat", year } before loading this file. The GOAT page is all-time, so it has no season.
 (function () {
   const YEARS = [/*YEARS*/];
   const LUCK = [/*LUCKYEARS*/];
   const me = document.currentScript, root = me.src.replace(/assets\/nav\.js(\?.*)?$/, "");
   const P = window.SITE_PAGE || { section: "pace", year: YEARS[YEARS.length - 1] };
-  const href = (sec, y) => sec === "pace" ? root + "pace/#" + y : (LUCK.includes(y) ? root + "luck/" + y + "/" : root + "luck/none.html#" + y);
+  const href = (sec, y) => sec === "goat" ? root + "goat/" : sec === "pace" ? root + "pace/#" + y : (LUCK.includes(y) ? root + "luck/" + y + "/" : root + "luck/none.html#" + y);
   const box = document.getElementById("sitenav"); if (!box) return;
   box.className = "sitenav";
   box.innerHTML = `<div class="in"><a class="brand" href="${root}"><i></i>F1 stats</a>
-    <nav class="seg" aria-label="Section"><a data-sec="pace">Race pace</a><a data-sec="luck">Points &amp; luck</a></nav>
-    <label>Season <select aria-label="Season">${[...YEARS].reverse().map(y => `<option value="${y}">${y}</option>`).join("")}</select></label></div>`;
+    <nav class="seg" aria-label="Section"><a data-sec="pace">Race pace</a><a data-sec="luck">Points &amp; luck</a><a data-sec="goat">GOAT</a></nav>
+    <label${P.section === "goat" ? " hidden" : ""}>Season <select aria-label="Season">${[...YEARS].reverse().map(y => `<option value="${y}">${y}</option>`).join("")}</select></label></div>`;
   const sel = box.querySelector("select");
   const paint = y => {
     sel.value = String(y);
