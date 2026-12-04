@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>F1 Bad Luck Standings</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Titillium+Web:wght@400;600;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a sharp, dense TV-graphics standings board, no props
+   IDEA the F1 broadcast standings tower, turned sideways into a podium of bars that re-sort live
+   PICTURE eight team-coloured bars; ghost marks show the real total, hatched caps show points luck took
+   COLOUR white / F1 carbon #15151e grounds, ink, team colours as marks, F1 red only for the active tab
+   TYPE Titillium Web 900 for figures and titles, 400/600 for text
+   LAYOUT black title strip + tabs; full-width bar board; standings table beside the incident ledger, stacked on phones */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#15151e);--ink:light-dark(#15151e,#f3f3f5);--mute:light-dark(#5d5d6b,#a4a4b2);
+--line:light-dark(#e3e3ea,#2c2c3a);--panel:light-dark(#f5f5f8,#1d1d29);--strip:#15151e;--stripink:#ffffff;--red:#e10600;
+--MER:light-dark(#00a19c,#16b29b);--RBR:light-dark(#3671c6,#5b8ff0);--FER:light-dark(#d4002a,#ff3355);--MCL:light-dark(#f08c00,#dc8400);--WIL:light-dark(#0b8fc4,#2ea8dc)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Titillium Web",system-ui,sans-serif;overflow-x:clip}
+.band{padding-inline:max(4vw,16px)}
+.top{background:var(--strip);color:var(--stripink);padding-top:22px}
+.top .wrap,.wrap{max-width:1240px;margin:0 auto}
+h1{font-weight:900;font-size:clamp(28px,4.2vw,46px);line-height:1.05;letter-spacing:-.02em;margin:0 0 8px;text-wrap:balance}
+.lede{margin:0 0 18px;color:#c9c9d4;max-width:70ch;font-size:16px}
+.tabs{display:flex;gap:0 2px;overflow-x:auto;scrollbar-width:thin}
+@media(min-width:900px){.tabs{flex-wrap:wrap;overflow:visible}}
+.tab{flex:none;background:none;border:0;color:#b9b9c6;font:600 15px "Titillium Web",sans-serif;padding:12px 11px;min-height:44px;cursor:pointer;border-bottom:4px solid transparent}
+.tab:hover{color:#fff}
+.tab[aria-selected=true]{color:#fff;border-bottom-color:var(--red)}
+.tab:focus-visible,.chip:focus-visible,.bar:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.tab .sw{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px;vertical-align:1px}
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:14px 0 4px}
+.controls span{flex:none;color:var(--mute);font-size:14px;margin-right:4px}
+.chip{font:600 14px "Titillium Web",sans-serif;border:1px solid var(--line);background:var(--bg);color:var(--mute);border-radius:99px;padding:6px 12px;min-height:36px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.board{position:relative;height:clamp(320px,46vw,440px);margin:18px 0 8px;border-bottom:2px solid var(--ink)}
+.grid{position:absolute;left:0;right:0;border-top:1px solid var(--line);font-size:13px;color:var(--mute)}
+.grid b{position:absolute;right:0;top:-18px;font-weight:400}
+.bar{position:absolute;bottom:0;height:100%;transition:left .7s cubic-bezier(.4,.1,.2,1);cursor:default;outline:none}
+.col{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:min(72%,70px);transition:height .7s cubic-bezier(.4,.1,.2,1);border-radius:4px 4px 0 0;background:var(--c)}
+.bar.hatch .col{background:repeating-linear-gradient(45deg,var(--c) 0 6px,color-mix(in srgb,var(--c) 70%,var(--bg)) 6px 9px)}
+.gain{position:absolute;left:50%;transform:translateX(-50%);width:min(72%,70px);transition:all .7s cubic-bezier(.4,.1,.2,1);border-radius:4px 4px 0 0;background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--c) 45%,var(--bg)) 0 4px,var(--bg) 4px 7px);box-shadow:inset 0 0 0 2px var(--c)}
+.lost{position:absolute;left:50%;transform:translateX(-50%);width:min(72%,70px);border:2px dashed var(--mute);border-bottom:0;border-radius:4px 4px 0 0;transition:all .7s cubic-bezier(.4,.1,.2,1)}
+.val{position:absolute;left:0;right:0;text-align:center;font-weight:900;font-size:clamp(15px,2vw,20px);line-height:1.1;transition:bottom .7s cubic-bezier(.4,.1,.2,1);white-space:nowrap}
+.val small{display:block;font-weight:600;font-size:13px;color:var(--mute)}
+.name{position:absolute;top:100%;left:0;right:0;text-align:center;padding-top:8px;font-size:14px;line-height:1.2}
+.name b{display:block;font-weight:900;font-size:15px}
+.name i{font-style:normal;color:var(--mute);font-size:13px;white-space:nowrap}
+.bar.dim .col,.bar.dim .gain{opacity:.35}
+.bar.focus .name b{color:var(--ink);text-decoration:underline 3px var(--c);text-underline-offset:4px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--mute);margin:78px 0 0}
+.legend i{display:inline-block;width:18px;height:12px;vertical-align:-1px;margin-right:6px;border-radius:2px}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);padding:8px 10px;border-radius:6px;font-size:14px;line-height:1.35;z-index:5;width:max-content;max-width:240px;opacity:0;transition:opacity .15s}
+.lower{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,4vw,48px);padding-block:28px 48px}
+h2{font-weight:900;font-size:22px;margin:0 0 10px;line-height:1.15}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{text-align:left;font-weight:600;color:var(--mute);font-size:13px;border-bottom:2px solid var(--ink);padding:6px 6px}
+td{border-bottom:1px solid var(--line);padding:7px 6px;vertical-align:top}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.dot{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:7px;background:var(--c)}
+.inc{border-top:1px solid var(--line);padding:12px 0;display:grid;grid-template-columns:5.2em minmax(0,1fr) auto;gap:4px 14px}
+.inc .rd{font-weight:900;font-size:15px}
+.inc .rd small{display:block;font-weight:400;color:var(--mute);font-size:13px}
+.inc h3{margin:0;font-size:16px;font-weight:700;line-height:1.25}
+.inc p{margin:3px 0 0;font-size:15px;color:var(--mute)}
+.inc .pts{font-weight:900;font-size:20px;text-align:right;white-space:nowrap}
+.inc .pts small{display:block;font-weight:600;font-size:13px;color:var(--mute)}
+.tag{display:inline-block;font-size:13px;border:1px solid var(--line);border-radius:4px;padding:0 6px;margin:4px 6px 0 0;color:var(--mute)}
+.coll{font-size:14px;margin-top:4px}
+.coll span{white-space:nowrap;margin-right:10px}
+.off{opacity:.45}
+.scroll{overflow-x:auto}
+.mx td,.mx th{text-align:center;font-variant-numeric:tabular-nums;min-width:52px}
+.mx td:first-child,.mx th:first-child{text-align:left}
+.mx .self{font-weight:900;box-shadow:inset 0 0 0 2px var(--ink)}
+.note{color:var(--mute);font-size:14px;max-width:80ch}
+details{margin-top:24px;border-top:1px solid var(--line);padding-top:12px}
+summary{cursor:pointer;font-weight:700}
+[hidden]{display:none!important}
+.scrub{display:grid;grid-template-columns:auto minmax(0,1fr) 15em;gap:10px 14px;align-items:center;margin:14px 0 0;font-size:14px}
+.scrub input{width:100%;accent-color:var(--red);height:28px;margin:0;cursor:pointer}
+.scrub .at{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.scrub .at small{color:var(--mute);font-weight:400}
+.scrub button{font:600 14px "Titillium Web",sans-serif;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:99px;padding:5px 14px;min-height:36px;min-width:5.2em;cursor:pointer}
+.ticks{grid-column:2;display:flex;justify-content:space-between;font-size:11px;color:var(--mute);margin-top:-8px;padding-inline:4px}.ticks span{width:0;display:flex;justify-content:center;white-space:nowrap}
+@media(max-width:1100px){.ticks span:nth-child(even){visibility:hidden}}@media(max-width:700px){.ticks span{visibility:hidden}.ticks span:first-child,.ticks span:last-child{visibility:visible}}
+#autonote{margin:6px 0 0}
+@media(max-width:560px){.scrub{grid-template-columns:auto minmax(0,1fr)}.scrub .at{grid-column:1/-1;grid-row:1}.ticks{grid-column:2}}
+@media(max-width:820px){.lower{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.controls{flex-wrap:nowrap;overflow-x:auto;padding-bottom:8px}.chip{flex:none}.grid b{display:none}.name i{display:block;font-size:12px}.name br{display:none}.name span.full{display:none}.val small{font-size:12px}.inc{grid-template-columns:4em minmax(0,1fr) auto;gap:2px 10px}table{font-size:14px}th,td{padding:6px 4px}.legend{margin-top:72px}}
+@media(prefers-reduced-motion:reduce){.bar,.col,.gain,.lost,.val{transition:none}}
+</style>
+</head>
+<body>
+<link rel="stylesheet" href="../../assets/nav.css">
+<div id="sitenav"></div>
+<script>window.SITE_PAGE = { section: "luck", year: 2005 };</script>
+<script src="../../assets/nav.js"></script>
+<header class="band top">
+  <div class="wrap">
+    <h1 id="title">The standings if luck were fair</h1>
+    <p class="lede" id="lede"></p>
+    <nav class="tabs" role="tablist" id="tabs" aria-label="Views"></nav>
+  </div>
+</header>
+<main class="band">
+  <div class="wrap">
+    <div class="controls" id="controls"><span>Counting:</span></div>
+    <section id="chartsec">
+      <div class="scrub" id="scrub"><button id="play" type="button">▶ Play</button><input type="range" id="rng" min="1" step="1" aria-label="Show the standings after this round"><span class="at" id="at"></span><div class="ticks" id="ticks"></div></div>
+      <div class="board" id="board" aria-describedby="title"></div>
+      <div class="legend" id="legend"></div>
+      <p class="note" id="autonote" hidden></p>
+    </section>
+    <section id="mxsec" hidden></section>
+    <div class="lower">
+      <section id="left"></section>
+      <section id="right"></section>
+    </div>
+    <details>
+      <summary>How the recount works</summary>
+      <p class="note" id="method">Each incident puts the driver back where he was running (or would clearly have finished) and slots him in directly ahead of whoever actually finished there. Everyone from that spot down moves back one place and is re-scored with <span id="ptsrule"></span>. That's why one driver's luck costs others points. When several incidents hit the same race, all the restored drivers are slotted in together, so the knock-on effects stack. Only bad luck is removed. Good luck stays (<span id="goodluck"></span>), and so do driver errors and penalties drivers earned. <span id="sourcerule">Counterfactual positions are judgement calls from race reports checked against several outlets; each one is marked high, medium or low confidence.</span> The actual totals reproduce the official standings exactly. <span id="remaining"></span></p>
+    </details>
+  </div>
+</main>
+<div class="tip" id="tip" role="status"></div>
+<script>
+// 2005 F1 season, generated by pipeline/luck/legacy_luck.py from the TracingInsights RaceData archive (Ergast/Jolpica tables).
+// Official classification; actual totals reproduce the final standings (checked). Incidents marked auto come from the
+// archive's retirement reasons and running positions, not from race reports; curated ones are in pipeline/luck/curated.json.
+const SEASON = {"year": 2005, "after": "China", "done": 19, "total": 19, "final": true, "auto": true, "goodLuck": "a rival's failure that promoted him, for example", "remaining": ""};
+const DRIVERS = [
+ {
+  "code": "ALO",
+  "name": "Fernando Alonso",
+  "team": "Renault",
+  "color": "#f2a900"
+ },
+ {
+  "code": "RAI",
+  "name": "Kimi Räikkönen",
+  "team": "McLaren",
+  "color": "#8c8c8c"
+ },
+ {
+  "code": "SCH",
+  "name": "Michael Schumacher",
+  "team": "Ferrari",
+  "color": "#dc0000",
+  "short": "M. Schumacher"
+ },
+ {
+  "code": "MON",
+  "name": "Juan Pablo Montoya",
+  "team": "McLaren",
+  "color": "#bfbfbf"
+ },
+ {
+  "code": "FIS",
+  "name": "Giancarlo Fisichella",
+  "team": "Renault",
+  "color": "#f7cf72"
+ },
+ {
+  "code": "RSC",
+  "name": "Ralf Schumacher",
+  "team": "Toyota",
+  "color": "#9e1b32",
+  "short": "R. Schumacher"
+ },
+ {
+  "code": "TRU",
+  "name": "Jarno Trulli",
+  "team": "Toyota",
+  "color": "#c9818e"
+ },
+ {
+  "code": "BAR",
+  "name": "Rubens Barrichello",
+  "team": "Ferrari",
+  "color": "#eb7272"
+ }
+];
+const OFFICIAL = {"ALO": 133, "RAI": 112, "SCH": 62, "MON": 60, "FIS": 58, "RSC": 45, "TRU": 43, "BAR": 38};
+const RACE_PTS = [10, 8, 6, 5, 4, 3, 2, 1];
+const SPRINT_PTS = [8, 7, 6, 5, 4, 3, 2, 1];
+const ROUNDS = [{"id": "AUS", "name": "Australia", "race": [3, 8, null, 6, 1, 12, 9, 2]}, {"id": "MAL", "name": "Malaysia", "race": [1, 9, 7, 4, null, 5, 2, null]}, {"id": "BHR", "name": "Bahrain", "race": [1, 3, null, "ABS", null, 4, 2, 9]}, {"id": "SMR", "name": "San Marino", "race": [1, null, 2, "ABS", null, 9, 5, null]}, {"id": "ESP", "name": "Spain", "race": [2, 1, null, 7, 5, 4, 3, 9]}, {"id": "MON", "name": "Monaco", "race": [4, 1, 7, 5, 12, 6, 10, 8]}, {"id": "EUR", "name": "Europe", "race": [1, 11, 5, 7, 6, null, 8, 3]}, {"id": "CAN", "name": "Canada", "race": [null, 1, 2, null, null, 6, null, 3]}, {"id": "USA", "name": "United States", "race": [null, null, 1, null, null, "ABS", null, 2]}, {"id": "FRA", "name": "France", "race": [1, 2, 3, null, 6, 7, 5, 9]}, {"id": "GBR", "name": "Britain", "race": [2, 3, 6, 1, 4, 8, 9, 7]}, {"id": "GER", "name": "Germany", "race": [1, null, 5, 2, 4, 6, 14, 10]}, {"id": "HUN", "name": "Hungary", "race": [11, 1, 2, null, 9, 3, 4, 10]}, {"id": "TUR", "name": "Turkey", "race": [2, 1, null, 3, 4, 12, 6, 10]}, {"id": "ITA", "name": "Italy", "race": [2, 4, 10, 1, 3, 6, 5, 12]}, {"id": "BEL", "name": "Belgium", "race": [2, 1, null, 14, null, 7, null, 5]}, {"id": "BRA", "name": "Brazil", "race": [3, 2, 4, 1, 5, 8, 13, 6]}, {"id": "JPN", "name": "Japan", "race": [3, 1, 7, null, 2, 8, null, 11]}, {"id": "CHN", "name": "China", "race": [1, 2, null, null, 4, 3, 15, 12]}];
+const CATEGORIES = {
+ "mech": {
+  "label": "Mechanical failure / DNS",
+  "on": true
+ },
+ "tyre": {
+  "label": "Puncture / tyre failure",
+  "on": true
+ },
+ "team": {
+  "label": "Pit-stop / strategy / car-legality blunder",
+  "on": true
+ },
+ "hit": {
+  "label": "Taken out by another driver (checked)",
+  "on": true
+ },
+ "sc": {
+  "label": "Safety car / race control",
+  "on": true
+ },
+ "injury": {
+  "label": "Injury or illness (missed races)",
+  "on": true
+ },
+ "contact": {
+  "label": "Collision, fault not checked",
+  "on": false
+ }
+};
+const INCIDENTS = [
+ {
+  "d": "ALO",
+  "r": "CAN",
+  "s": "R",
+  "anchor": 1,
+  "cat": "mech",
+  "conf": "med",
+  "title": "Suspension failure while 1st",
+  "note": "Out on lap 38 of 70 (archive reason: suspension), running 1st over his last laps. Restored to 1st.",
+  "auto": true
+ },
+ {
+  "d": "ALO",
+  "r": "USA",
+  "s": "R",
+  "anchor": 6,
+  "cat": "tyre",
+  "conf": "low",
+  "title": "Michelin teams withdrew at Indianapolis",
+  "note": "Michelin couldn't guarantee its tyres through the banked Turn 13, so all 14 Michelin cars pulled in after the formation lap and only six cars raced. Restored to his grid slot, low confidence.",
+  "auto": false
+ },
+ {
+  "d": "RAI",
+  "r": "SMR",
+  "s": "R",
+  "anchor": 1,
+  "cat": "mech",
+  "conf": "low",
+  "title": "Driveshaft failure while 1st",
+  "note": "Out on lap 9 of 62 (archive reason: driveshaft), running 1st over his last laps. Restored to 1st.",
+  "auto": true
+ },
+ {
+  "d": "RAI",
+  "r": "EUR",
+  "s": "R",
+  "anchor": 1,
+  "cat": "tyre",
+  "conf": "low",
+  "title": "Suspension broke on the last lap while leading",
+  "note": "His flat-spotted front tyre (from his own lock-up) shook the suspension apart on the final lap; the one-tyre-per-race rule stopped McLaren changing it. Restored to 1st, low confidence because the lock-up was his.",
+  "auto": false
+ },
+ {
+  "d": "RAI",
+  "r": "USA",
+  "s": "R",
+  "anchor": 2,
+  "cat": "tyre",
+  "conf": "low",
+  "title": "Michelin teams withdrew at Indianapolis",
+  "note": "Michelin couldn't guarantee its tyres through the banked Turn 13, so all 14 Michelin cars pulled in after the formation lap and only six cars raced. Restored to his grid slot, low confidence.",
+  "auto": false
+ },
+ {
+  "d": "RAI",
+  "r": "GER",
+  "s": "R",
+  "anchor": 1,
+  "cat": "mech",
+  "conf": "med",
+  "title": "Hydraulics failure while 1st",
+  "note": "Out on lap 32 of 67 (archive reason: hydraulics), running 1st over his last laps. Restored to 1st.",
+  "auto": true
+ },
+ {
+  "d": "SCH",
+  "r": "BHR",
+  "s": "R",
+  "anchor": 2,
+  "cat": "mech",
+  "conf": "low",
+  "title": "Hydraulics failure while 2nd",
+  "note": "Out on lap 12 of 57 (archive reason: hydraulics), running 2nd over his last laps. Restored to 2nd.",
+  "auto": true
+ },
+ {
+  "d": "SCH",
+  "r": "ESP",
+  "s": "R",
+  "anchor": 3,
+  "cat": "tyre",
+  "conf": "med",
+  "title": "Puncture while 3rd",
+  "note": "Out on lap 46 of 66 (archive reason: puncture), running 3rd over his last laps. Restored to 3rd.",
+  "auto": true
+ },
+ {
+  "d": "MON",
+  "r": "USA",
+  "s": "R",
+  "anchor": 11,
+  "cat": "tyre",
+  "conf": "low",
+  "title": "Michelin teams withdrew at Indianapolis",
+  "note": "Michelin couldn't guarantee its tyres through the banked Turn 13, so all 14 Michelin cars pulled in after the formation lap and only six cars raced. Restored to his grid slot, low confidence.",
+  "auto": false
+ },
+ {
+  "d": "MON",
+  "r": "FRA",
+  "s": "R",
+  "anchor": 3,
+  "cat": "mech",
+  "conf": "high",
+  "title": "Engine failure while 3rd",
+  "note": "Out on lap 46 of 70 (archive reason: engine), running 3rd over his last laps. Restored to 3rd.",
+  "auto": true
+ },
+ {
+  "d": "MON",
+  "r": "HUN",
+  "s": "R",
+  "anchor": 1,
+  "cat": "mech",
+  "conf": "med",
+  "title": "Driveshaft failure while 1st",
+  "note": "Out on lap 41 of 70 (archive reason: driveshaft), running 1st over his last laps. Restored to 1st.",
+  "auto": true
+ },
+ {
+  "d": "MON",
+  "r": "BEL",
+  "s": "R",
+  "anchor": 2,
+  "cat": "hit",
+  "conf": "med",
+  "title": "Hit by the lapped Pizzonia while 2nd",
+  "note": "Pizzonia's Williams collided with him while being lapped with four laps left. Restored to 2nd.",
+  "auto": false
+ },
+ {
+  "d": "MON",
+  "r": "CHN",
+  "s": "R",
+  "anchor": 14,
+  "cat": "mech",
+  "conf": "med",
+  "title": "Engine failure while 14th",
+  "note": "Out on lap 24 of 56 (archive reason: engine), running 14th over his last laps. Restored to 14th.",
+  "auto": true
+ },
+ {
+  "d": "FIS",
+  "r": "MAL",
+  "s": "R",
+  "anchor": 3,
+  "cat": "contact",
+  "conf": "low",
+  "title": "Collision while 3rd",
+  "note": "Out on lap 36 of 56 (archive reason: collision), running 3rd over his last laps. Restored to 3rd. Who was at fault isn't checked, so this category is off by default.",
+  "auto": true
+ },
+ {
+  "d": "FIS",
+  "r": "BHR",
+  "s": "R",
+  "anchor": 8,
+  "cat": "mech",
+  "conf": "low",
+  "title": "Engine failure while 8th",
+  "note": "Out on lap 4 of 57 (archive reason: engine), running 8th over his last laps. Restored to 8th.",
+  "auto": true
+ },
+ {
+  "d": "FIS",
+  "r": "CAN",
+  "s": "R",
+  "anchor": 1,
+  "cat": "mech",
+  "conf": "med",
+  "title": "Hydraulics failure while 1st",
+  "note": "Out on lap 32 of 70 (archive reason: hydraulics), running 1st over his last laps. Restored to 1st.",
+  "auto": true
+ },
+ {
+  "d": "FIS",
+  "r": "USA",
+  "s": "R",
+  "anchor": 4,
+  "cat": "tyre",
+  "conf": "low",
+  "title": "Michelin teams withdrew at Indianapolis",
+  "note": "Michelin couldn't guarantee its tyres through the banked Turn 13, so all 14 Michelin cars pulled in after the formation lap and only six cars raced. Restored to his grid slot, low confidence.",
+  "auto": false
+ },
+ {
+  "d": "TRU",
+  "r": "CAN",
+  "s": "R",
+  "anchor": 3,
+  "cat": "mech",
+  "conf": "high",
+  "title": "Brakes failure while 3rd",
+  "note": "Out on lap 62 of 70 (archive reason: brakes), running 3rd over his last laps. Restored to 3rd.",
+  "auto": true
+ },
+ {
+  "d": "TRU",
+  "r": "USA",
+  "s": "R",
+  "anchor": 1,
+  "cat": "tyre",
+  "conf": "low",
+  "title": "Michelin teams withdrew at Indianapolis",
+  "note": "Michelin couldn't guarantee its tyres through the banked Turn 13, so all 14 Michelin cars pulled in after the formation lap and only six cars raced. Restored to his grid slot, low confidence.",
+  "auto": false
+ },
+ {
+  "d": "BAR",
+  "r": "MAL",
+  "s": "R",
+  "anchor": 11,
+  "cat": "tyre",
+  "conf": "med",
+  "title": "Tyre while 11th",
+  "note": "Out on lap 49 of 56 (archive reason: tyre), running 11th over his last laps. Restored to 11th.",
+  "auto": true
+ },
+ {
+  "d": "BAR",
+  "r": "SMR",
+  "s": "R",
+  "anchor": 8,
+  "cat": "mech",
+  "conf": "low",
+  "title": "Electrical failure while 8th",
+  "note": "Out on lap 18 of 62 (archive reason: electrical), running 8th over his last laps. Restored to 8th.",
+  "auto": true
+ }
+];
+const EXCLUDED = [
+ {
+  "d": "SCH",
+  "r": "AUS",
+  "why": "Crashed out (archive: accident, lap 42 of 57). Treated as his own error."
+ },
+ {
+  "d": "SCH",
+  "r": "TUR",
+  "why": "Retired (lap 32 of 58); the archive gives no cause, so it isn't counted."
+ },
+ {
+  "d": "SCH",
+  "r": "BEL",
+  "why": "Crashed out (archive: accident, lap 13 of 44). Treated as his own error."
+ },
+ {
+  "d": "SCH",
+  "r": "CHN",
+  "why": "Crashed out (archive: spun off, lap 20 of 56). Treated as his own error."
+ },
+ {
+  "d": "MON",
+  "r": "CAN",
+  "why": "Disqualified for leaving the pit lane against a red light: his own error."
+ },
+ {
+  "d": "MON",
+  "r": "JPN",
+  "why": "Crashed out (archive: accident, lap 0 of 53). Treated as his own error."
+ },
+ {
+  "d": "FIS",
+  "r": "SMR",
+  "why": "Crashed out (archive: accident, lap 5 of 62). Treated as his own error."
+ },
+ {
+  "d": "FIS",
+  "r": "BEL",
+  "why": "Crashed out (archive: accident, lap 10 of 44). Treated as his own error."
+ },
+ {
+  "d": "RSC",
+  "r": "EUR",
+  "why": "Crashed out (archive: spun off, lap 33 of 59). Treated as his own error."
+ },
+ {
+  "d": "TRU",
+  "r": "BEL",
+  "why": "Crashed out (archive: accident, lap 34 of 44). Treated as his own error."
+ },
+ {
+  "d": "TRU",
+  "r": "JPN",
+  "why": "Crashed out (archive: accident, lap 9 of 53). Treated as his own error."
+ }
+];
+
+// Recompute engine. For each session, build the actual finishing order as a list of
+// slots (tracked drivers by code, everyone else as an anonymous placeholder), apply
+// the active incidents (remove the driver, optionally remove a substitute, insert the
+// driver directly ahead of whoever actually finished at `anchor`), then score.
+function buildSession(round, kind) {
+  const arr = kind === "S" ? round.sprint : round.race;
+  if (!arr) return null;
+  const codes = DRIVERS.map(d => d.code);
+  const byPos = {};
+  const dnf = [];
+  const absent = new Set();
+  arr.forEach((p, i) => {
+    if (p === "ABS") absent.add(codes[i]);
+    else if (p === null) dnf.push(codes[i]);
+    else byPos[p] = codes[i];
+  });
+  const maxPos = Math.max(22, ...Object.keys(byPos).map(Number));
+  const list = [];
+  for (let p = 1; p <= maxPos; p++) {
+    list.push({ id: byPos[p] || ("x" + p), orig: p, tracked: !!byPos[p] });
+  }
+  dnf.forEach(c => list.push({ id: c, orig: 99, tracked: true, dnf: true }));
+  return { list, absent };
+}
+
+// round.mult: half or double points (Malaysia 2009, Spa 2021, Abu Dhabi 2014); round.fl: fastest-lap or other bonus
+// points as actually awarded, kept as they were in every recount
+function scoreSession(list, kind, round) {
+  const table = kind === "S" ? SPRINT_PTS : RACE_PTS;
+  const m = kind === "R" && round && round.mult ? round.mult : 1;
+  const out = {};
+  list.forEach((el, idx) => {
+    if (!el.tracked) return;
+    out[el.id] = { pos: el.dnf ? null : idx + 1, pts: el.dnf ? 0 : (table[idx] || 0) * m };
+  });
+  if (kind === "R" && round && round.fl) Object.entries(round.fl).forEach(([c, v]) => { if (out[c]) out[c].pts += v; });
+  return out;
+}
+
+function applyIncidents(session, incsIn) {
+  // one driver can have several incidents in a session (e.g. grid penalty + VSC): keep the best restore
+  const best = {};
+  incsIn.forEach(i => { if (!best[i.d] || i.anchor < best[i.d].anchor) best[i.d] = i; });
+  const incs = Object.values(best);
+  let list = session.list.map(e => ({ ...e }));
+  // remove moved drivers + substitutes
+  const moved = incs.map(i => i.d);
+  const removeOrig = new Set(incs.filter(i => i.remove).map(i => i.remove));
+  list = list.filter(e => !moved.includes(e.id) && !removeOrig.has(e.orig));
+  // insert, grouped by anchor, sorted by order
+  const sorted = [...incs].sort((a, b) => (a.anchor - b.anchor) || ((a.order || 1) - (b.order || 1)));
+  const byAnchor = {};
+  sorted.forEach(i => { (byAnchor[i.anchor] = byAnchor[i.anchor] || []).push(i); });
+  Object.keys(byAnchor).forEach(k => {
+    const group = byAnchor[k];
+    let idx = list.findIndex(e => e.orig === Number(k) && !moved.includes(e.id));
+    if (idx < 0) {
+      // anchor was removed (substitute): use the next surviving original position
+      idx = list.findIndex(e => e.orig > Number(k) && e.orig !== 99);
+      if (idx < 0) idx = list.findIndex(e => e.dnf);
+      if (idx < 0) idx = list.length;
+    }
+    const els = group.map(i => ({ id: i.d, orig: -1, tracked: true }));
+    list.splice(idx, 0, ...els);
+  });
+  return list;
+}
+
+// Returns { totals: {code: pts}, rounds: [{id, R:{code:{pos,pts}}, S:...}], cum: [totals after round 1, 2, ...] }
+function compute(activeIncidents) {
+  const totals = {};
+  DRIVERS.forEach(d => totals[d.code] = 0);
+  const rounds = [], cum = [];
+  ROUNDS.forEach(round => {
+    const rr = { id: round.id, name: round.name };
+    ["R", "S"].forEach(kind => {
+      const sess = buildSession(round, kind);
+      if (!sess) return;
+      const incs = activeIncidents.filter(i => i.r === round.id && i.s === kind);
+      const list = incs.length ? applyIncidents(sess, incs) : sess.list;
+      const sc = scoreSession(list, kind, round);
+      rr[kind] = sc;
+      Object.entries(sc).forEach(([c, v]) => totals[c] += v.pts);
+    });
+    rounds.push(rr);
+    cum.push({ ...totals });
+  });
+  return { totals, rounds, cum };
+}
+
+if (typeof module !== "undefined") module.exports = { compute };
+
+</script>
+<script>
+{
+const TEAMC = { Mercedes: "MER", "Red Bull": "RBR", Ferrari: "FER", McLaren: "MCL", Williams: "WIL" };
+const HATCH = new Set(DRIVERS.filter((d, i) => DRIVERS.findIndex(x => x.team === d.team) < i).map(d => d.code));   // second driver of each team
+const D = Object.fromEntries(DRIVERS.map(d => [d.code, d]));
+const RNAME = Object.fromEntries(ROUNDS.map(r => [r.id, r.name]));
+const cvar = c => TEAMC[D[c].team] && !SEASON.auto ? `var(--${TEAMC[D[c].team]})` : D[c].color;   // past seasons: that year's livery colours
+const last = n => D[n].short || D[n].name.split(" ").slice(-1)[0];
+const esc = s => String(s).replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+const sgn = n => (n > 0 ? "+" : n < 0 ? "−" : "±") + Math.abs(n);
+const ord = n => n == null ? "DNF" : "P" + n;
+const cats = Object.fromEntries(Object.entries(CATEGORIES).map(([k, v]) => [k, v.on]));
+const confs = { high: true, med: true, low: true };
+const CONFL = { high: "High-confidence calls", med: "Medium", low: "Low (speculative)" };
+const ACTUAL = compute([]);
+const NR = ROUNDS.length;
+let upto = NR;                                   // slider: standings after this many rounds
+const at = res => res.cum[upto - 1];
+// one fixed scale per season (the biggest total any filter combination can reach), so bars grow as the slider moves
+const PEAK = Math.max(...Object.values(compute(INCIDENTS).totals), ...Object.values(ACTUAL.totals), 10);
+const STEP = [5, 10, 20, 25, 50, 100, 200].find(v => PEAK / v <= 5) || 100;
+const MAXS = Math.ceil(PEAK * 1.12 / STEP) * STEP;
+
+const TABS = [
+  { id: "actual", label: "Current standings" },
+  { id: "equalized", label: "All luck equalized" },
+  ...DRIVERS.map(d => ({ id: d.code.toLowerCase(), label: last(d.code), code: d.code })),
+  { id: "matrix", label: "Who cost whom" },
+  { id: "log", label: "Incident log" },
+];
+let current = "equalized";
+
+const rankOf = totals => {
+  const ref = at(ACTUAL);
+  const arr = DRIVERS.map(d => d.code).sort((a, b) => (totals[b] - totals[a]) || (ref[b] - ref[a]) || (ACTUAL.totals[b] - ACTUAL.totals[a]));
+  return Object.fromEntries(arr.map((c, i) => [c, i]));
+};
+const active = () => INCIDENTS.filter(i => cats[i.cat] && confs[i.conf]);
+const scenario = tab => {
+  if (tab === "actual") return { res: ACTUAL, incs: [] };
+  if (tab === "equalized" || tab === "matrix" || tab === "log") { const incs = active(); return { res: compute(incs), incs }; }
+  const code = tab.toUpperCase(); const incs = active().filter(i => i.d === code); return { res: compute(incs), incs, code };
+};
+const marginal = inc => {
+  const r = compute([inc]); const out = {};
+  DRIVERS.forEach(d => out[d.code] = r.totals[d.code] - ACTUAL.totals[d.code]);
+  return out;
+};
+const posIn = (res, code, inc) => { const rr = res.rounds.find(r => r.id === inc.r); return rr && rr[inc.s] && rr[inc.s][code] ? rr[inc.s][code].pos : null; };
+const actualPos = inc => { const rnd = ROUNDS.find(r => r.id === inc.r); const arr = inc.s === "S" ? rnd.sprint : rnd.race; const v = arr[DRIVERS.findIndex(d => d.code === inc.d)]; return v === "ABS" ? "absent" : ord(v); };
+
+// ---------- tabs + controls
+document.title = `F1 ${SEASON.year} Bad Luck Standings`;
+document.getElementById("goodluck").textContent = SEASON.goodLuck;
+document.getElementById("remaining").textContent = SEASON.remaining;
+const tabsEl = document.getElementById("tabs");
+tabsEl.innerHTML = TABS.map(t => `<button class="tab" role="tab" id="t-${t.id}" aria-selected="false" data-id="${t.id}">${t.code ? `<span class="sw" style="background:${cvar(t.code)}"></span>` : ""}${esc(t.label)}</button>`).join("");
+tabsEl.addEventListener("click", e => { const b = e.target.closest(".tab"); if (b) go(b.dataset.id); });
+tabsEl.addEventListener("keydown", e => {
+  if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+  const i = TABS.findIndex(t => t.id === current); const n = TABS[(i + (e.key === "ArrowRight" ? 1 : TABS.length - 1)) % TABS.length];
+  go(n.id); document.getElementById("t-" + n.id).focus();
+});
+const ctl = document.getElementById("controls");
+ctl.insertAdjacentHTML("beforeend", Object.entries(CATEGORIES).map(([k, v]) => `<button class="chip" id="c-${k}" data-k="${k}" aria-pressed="${v.on}">${esc(v.label)}</button>`).join(""));
+ctl.insertAdjacentHTML("beforeend", `<span style="margin-left:8px">Confidence:</span>` + Object.keys(confs).map(k => `<button class="chip" id="f-${k}" data-f="${k}" aria-pressed="true">${CONFL[k]}</button>`).join(""));
+ctl.addEventListener("click", e => { const b = e.target.closest(".chip"); if (!b) return;
+  if (b.dataset.f) { confs[b.dataset.f] = !confs[b.dataset.f]; b.setAttribute("aria-pressed", confs[b.dataset.f]); }
+  else { cats[b.dataset.k] = !cats[b.dataset.k]; b.setAttribute("aria-pressed", cats[b.dataset.k]); }
+  render(); });
+
+// ---------- board (built once, then animated)
+const board = document.getElementById("board");
+board.innerHTML = Array.from({ length: Math.floor((MAXS - 1) / STEP) }, (_, i) => (i + 1) * STEP).map(v => `<div class="grid" style="bottom:${v / MAXS * 100}%"><b>${v}</b></div>`).join("") +
+  DRIVERS.map(d => `<div class="bar${HATCH.has(d.code) ? " hatch" : ""}" id="b-${d.code}" tabindex="0" style="--c:${cvar(d.code)};width:12.5%">
+    <div class="lost"></div><div class="col"></div><div class="gain"></div>
+    <div class="val"></div><div class="name"><b>${d.code}</b><span class="full">${esc(last(d.code))}</span><br><i></i></div></div>`).join("");
+document.getElementById("legend").innerHTML =
+  `<span><i style="background:var(--ink)"></i>Points actually scored</span>` +
+  `<span><i style="background:repeating-linear-gradient(135deg,var(--mute) 0 3px,var(--bg) 3px 6px);box-shadow:inset 0 0 0 2px var(--ink)"></i>Points bad luck took</span>` +
+  `<span><i style="border:2px dashed var(--mute)"></i>Points lost to someone else's luck being restored</span>` +
+  `<span>Hatched bar = second driver in the team</span>`;
+
+// ---------- round slider: scrub the season; every tab and filter keeps working on the round shown
+const rng = document.getElementById("rng"), playB = document.getElementById("play"), atEl = document.getElementById("at");
+rng.max = NR; rng.value = NR;
+document.getElementById("ticks").innerHTML = ROUNDS.map(r => `<span>${esc(r.id)}</span>`).join("");
+const setAt = () => { atEl.innerHTML = `After ${esc(ROUNDS[upto - 1].name)} <small>round ${upto} of ${NR}${upto === NR ? (SEASON.final ? ", final" : "") : ""}</small>`; };
+let timer = null;
+const stop = () => { clearInterval(timer); timer = null; playB.textContent = "▶ Play"; };
+rng.addEventListener("input", () => { stop(); upto = +rng.value; setAt(); render(); });
+playB.addEventListener("click", () => {
+  if (timer) return stop();
+  if (upto >= NR) upto = 0;
+  playB.textContent = "❚❚ Pause";
+  const step = () => { if (upto >= NR) return stop(); upto += 1; rng.value = upto; setAt(); render(); };
+  step(); timer = setInterval(step, 850);
+});
+setAt();
+const ptsTxt = a => a.join("-");
+document.getElementById("ptsrule").textContent = ptsTxt(RACE_PTS) + (ROUNDS.some(r => r.sprint) ? ` (sprint ${ptsTxt(SPRINT_PTS)})` : "") +
+  (ROUNDS.some(r => r.mult) ? `; ${ROUNDS.filter(r => r.mult).map(r => `${r.name} counted ${r.mult === 2 ? "double" : "half"}`).join(", ")}` : "") +
+  (ROUNDS.some(r => r.fl) ? "; fastest-lap points stay with whoever actually got them" : "");
+if (SEASON.auto) {
+  const hand = INCIDENTS.filter(i => !i.auto).length;
+  document.getElementById("sourcerule").textContent = `For ${SEASON.year} the incident list is generated from the Ergast/Jolpica race archive: each retirement's recorded reason (engine, gearbox, puncture, disqualification...) and where he was running over his last laps before it. ${hand} incidents were added or corrected by hand from widely reported accounts (who caused a crash, wins lost without retiring, missed races). Crashes the archive calls an accident or spin count as his own error; collisions nobody checked sit in their own category, off by default. Confidence comes from how much of the race was left.`;
+  const an = document.getElementById("autonote"); an.hidden = false;
+  an.textContent = `Rougher than 2025–26: built from the race archive's retirement reasons, with ${hand} incidents checked by hand. Things that didn't end a race (slow stops, strategy, damage) are mostly missing. See "How the recount works".`;
+}
+const tip = document.getElementById("tip");
+let lastRes = ACTUAL;
+const showTip = (code, el) => {
+  const a = at(ACTUAL)[code], s = at(lastRes)[code], ra = rankOf(at(ACTUAL))[code] + 1, rs = rankOf(at(lastRes))[code] + 1;
+  tip.innerHTML = `<b>${esc(D[code].name)}</b>${upto < NR ? `<br>After ${esc(ROUNDS[upto - 1].name)}` : ""}<br>Actual: ${a} pts, P${ra}` + (current === "actual" ? "" : `<br>This view: ${s} pts, P${rs} (${sgn(s - a)})`);
+  const br = el.getBoundingClientRect();
+  tip.style.left = Math.max(8, Math.min(window.scrollX + br.left + br.width / 2 - 110, window.scrollX + document.documentElement.clientWidth - 248)) + "px";
+  tip.style.top = (window.scrollY + br.top + 10) + "px"; tip.style.opacity = 1;
+};
+DRIVERS.forEach(d => {
+  const el = document.getElementById("b-" + d.code);
+  el.addEventListener("mouseenter", () => showTip(d.code, el)); el.addEventListener("focus", () => showTip(d.code, el));
+  el.addEventListener("mouseleave", () => tip.style.opacity = 0); el.addEventListener("blur", () => tip.style.opacity = 0);
+});
+
+const drawBoard = (res, focus) => {
+  lastRes = res;
+  const T = at(res), TA = at(ACTUAL), rk = rankOf(T), rka = rankOf(TA);
+  DRIVERS.forEach(d => {
+    const c = d.code, el = document.getElementById("b-" + c), a = TA[c], s = T[c];
+    const base = Math.min(a, s), h = v => (v / MAXS * 100) + "%";
+    el.style.left = (rk[c] * 12.5) + "%";
+    el.querySelector(".col").style.height = h(base);
+    const g = el.querySelector(".gain"); g.style.bottom = h(base); g.style.height = s > a ? h(s - a) : "0%"; g.style.opacity = s > a ? 1 : 0;
+    const l = el.querySelector(".lost"); l.style.bottom = h(base); l.style.height = a > s ? h(a - s) : "0%"; l.style.opacity = a > s ? 1 : 0;
+    const v = el.querySelector(".val"); v.style.bottom = `calc(${h(Math.max(a, s))} + 6px)`;
+    v.innerHTML = `${s}` + (s !== a ? `<small>${sgn(s - a)}</small>` : "");
+    const mv = rka[c] - rk[c];
+    el.querySelector(".name i").textContent = `P${rk[c] + 1}` + (mv > 0 ? ` ▲${mv}` : mv < 0 ? ` ▼${-mv}` : "");
+    el.classList.toggle("dim", !!focus && focus !== c && s === a);
+    el.classList.toggle("focus", focus === c);
+    el.setAttribute("aria-label", `${d.name}: ${s} points, P${rk[c] + 1}` + (s !== a ? `, ${sgn(s - a)} versus actual ${a}` : ""));
+  });
+};
+
+// ---------- lower panels
+const standingsTable = (res, focus) => {
+  const T = at(res), TA = at(ACTUAL), rk = rankOf(T), rka = rankOf(TA);
+  const rows = DRIVERS.map(d => d.code).sort((a, b) => rk[a] - rk[b]);
+  const same = res === ACTUAL, part = upto < NR ? ` after ${ROUNDS[upto - 1].name} (round ${upto})` : "";
+  return `<h2>${same ? (part ? "Standings" + part : SEASON.final ? "Final standings" : "Standings after " + SEASON.after) : "Recounted standings" + part}</h2><div class="scroll"><table><thead><tr><th class="n">Pos</th><th>Driver</th><th class="n">Actual</th>${same ? "" : `<th class="n">Recount</th><th class="n">Δ</th>`}<th class="n">Gap</th></tr></thead><tbody>` +
+    rows.map((c, i) => { const a = TA[c], s = T[c], mv = rka[c] - rk[c], lead = T[rows[0]];
+      return `<tr${focus === c ? ' style="font-weight:700"' : ""}><td class="n">${i + 1}${mv ? `<small> ${mv > 0 ? "▲" : "▼"}${Math.abs(mv)}</small>` : ""}</td><td><span class="dot" style="--c:${cvar(c)}"></span>${esc(D[c].name)}</td><td class="n">${a}</td>${same ? "" : `<td class="n"><b>${s}</b></td><td class="n">${s === a ? "–" : sgn(s - a)}</td>`}<td class="n">${i ? "−" + (lead - s) : "–"}</td></tr>`; }).join("") + `</tbody></table></div>`;
+};
+const incCard = (inc, res) => {
+  const m = marginal(inc), own = m[inc.d], on = cats[inc.cat] && confs[inc.conf];
+  const coll = DRIVERS.filter(d => d.code !== inc.d && m[d.code] !== 0).map(d => `<span><span class="dot" style="--c:${cvar(d.code)}"></span>${d.code} ${sgn(m[d.code])}</span>`).join("");
+  const now = res ? posIn(res, inc.d, inc) : null;
+  return `<div class="inc${on ? "" : " off"}"><div class="rd">${inc.r}<small>${inc.s === "S" ? "Sprint" : esc(RNAME[inc.r])}</small></div>
+    <div><h3><span class="dot" style="--c:${cvar(inc.d)}"></span>${esc(inc.title)}</h3><p>${esc(inc.note)}</p>
+    <span class="tag">${actualPos(inc)} → P${now || "?"}</span><span class="tag">${esc(CATEGORIES[inc.cat].label)}</span><span class="tag">${inc.conf} confidence</span>${on ? "" : `<span class="tag">not counted (filter off)</span>`}
+    ${coll ? `<div class="coll">Knock-on: ${coll}</div>` : ""}</div>
+    <div class="pts">${sgn(own)}<small>pts</small></div></div>`;
+};
+const ledger = res => {
+  // own luck = solo gain; others' luck = collateral in equalized view
+  const rows = DRIVERS.map(d => {
+    const solo = compute(active().filter(i => i.d === d.code)).totals[d.code] - ACTUAL.totals[d.code];
+    const net = res.totals[d.code] - ACTUAL.totals[d.code];
+    return { c: d.code, solo, coll: net - solo, net, n: active().filter(i => i.d === d.code).length };
+  }).sort((a, b) => b.solo - a.solo);
+  return `<h2>Bad-luck ledger</h2><p class="note">Own: points his own misfortune cost him. Others': points he'd lose once everyone else's luck is restored too.</p><div class="scroll"><table><thead><tr><th>Driver</th><th class="n">Incidents</th><th class="n">Own</th><th class="n">Others'</th><th class="n">Net</th></tr></thead><tbody>` +
+    rows.map(r => `<tr><td><span class="dot" style="--c:${cvar(r.c)}"></span>${esc(D[r.c].name)}</td><td class="n">${r.n}</td><td class="n">${sgn(r.solo)}</td><td class="n">${r.coll ? sgn(r.coll) : "–"}</td><td class="n"><b>${sgn(r.net)}</b></td></tr>`).join("") + `</tbody></table></div>`;
+};
+const matrix = () => {
+  const codes = DRIVERS.map(d => d.code);
+  const m = codes.map(x => { const r = compute(active().filter(i => i.d === x)); return codes.map(y => r.totals[y] - ACTUAL.totals[y]); });
+  const maxNeg = Math.max(1, ...m.flat().filter(v => v < 0).map(v => -v));
+  return `<h2 style="margin-top:18px">Restoring one driver's luck: what it does to everyone</h2><p class="note">Read across a row: that driver's incidents undone, everyone else unchanged except for the positions they get pushed down. The diagonal is the driver's own gain; red cells are points other drivers lose as a result.</p>
+  <div class="scroll"><table class="mx"><thead><tr><th>Luck restored for ↓ / effect on →</th>${codes.map(c => `<th><span class="dot" style="--c:${cvar(c)}"></span>${c}</th>`).join("")}</tr></thead><tbody>` +
+  codes.map((x, i) => `<tr><td><span class="dot" style="--c:${cvar(x)}"></span>${esc(last(x))}</td>${m[i].map((v, j) => i === j ? `<td class="self">${sgn(v)}</td>` :
+    `<td style="background:${v < 0 ? `color-mix(in srgb,#d4002a ${Math.round(12 + 50 * (-v / maxNeg))}%,var(--bg))` : "transparent"}">${v ? sgn(v) : "·"}</td>`).join("")}</tr>`).join("") +
+  `</tbody><tfoot><tr><td><b>Total taken by others</b></td>${codes.map((c, j) => `<td><b>${sgn(m.reduce((s, row, i) => s + (i === j ? 0 : row[j]), 0))}</b></td>`).join("")}</tr></tfoot></table></div>`;
+};
+
+// ---------- header: text for any tab, plus a height lock so switching tabs never moves the page
+const headFor = id => {
+  const { res, incs, code } = scenario(id), rk = rankOf(res.totals), rka = rankOf(ACTUAL.totals);
+  if (id === "actual") return [`F1 ${SEASON.year} ${SEASON.final ? "final standings" : "standings after " + SEASON.after}`, `Real points, top eight drivers, ${SEASON.final ? "all " + SEASON.total + " rounds" : SEASON.done + " of " + SEASON.total + " rounds done"}. Pick a tab to see what bad luck and botched strategy cost each of them.`];
+  if (id === "equalized") {
+    const gains = DRIVERS.map(d => [d.code, res.totals[d.code] - ACTUAL.totals[d.code]]).sort((a, b) => b[1] - a[1]);
+    const top = gains[0][0], up = rk[top] < rka[top];
+    const movers = DRIVERS.filter(d => d.code !== top && rk[d.code] < rka[d.code]).map(d => `${last(d.code)} to P${rk[d.code] + 1}`);
+    return [`With luck equalized, ${last(top)} gains ${gains[0][1]} points` + (up ? ` and jumps to P${rk[top] + 1}` : "") + (movers.length ? `; ${movers.join(", ")}` : ""),
+      `${incs.length} incidents undone at once, with every knock-on effect included. Toggle categories to see what each kind of bad luck is worth.`];
+  }
+  if (code) {
+    const g = res.totals[code] - ACTUAL.totals[code];
+    const hurt = DRIVERS.filter(d => d.code !== code && res.totals[d.code] < ACTUAL.totals[d.code]).map(d => `${d.code} ${sgn(res.totals[d.code] - ACTUAL.totals[d.code])}`);
+    return [`${D[code].name}: ${g > 0 ? sgn(g) + " points of bad luck" : "no counted bad luck"}, P${rka[code] + 1} → P${rk[code] + 1}`,
+      (incs.length ? `${incs.length} incident${incs.length > 1 ? "s" : ""} undone for ${last(code)} only. ` : "") + (hurt.length ? `Everyone else stays put except for being pushed down: ${hurt.join(", ")}.` : "Nobody else loses points.")];
+  }
+  if (id === "matrix") {
+    const codes = DRIVERS.map(d => d.code);
+    const costs = codes.map(x => { const r = compute(active().filter(i => i.d === x)); return [x, codes.reduce((s, y) => s + (y === x ? 0 : r.totals[y] - ACTUAL.totals[y]), 0)]; }).sort((a, b) => a[1] - b[1]);
+    return [`Undoing ${last(costs[0][0])}'s bad luck costs the rest ${-costs[0][1]} points`, "Restoring one driver's results pushes others down the order. Here is who pays for whose misfortune."];
+  }
+  return [`Every incident: ${INCIDENTS.length} counted, ${EXCLUDED.length} ruled self-inflicted`, "Points shown are each incident on its own; knock-on shows who loses places when it's undone."];
+};
+let lockH = [0, 0];
+const lockHead = (fresh = false) => {
+  const h1 = document.getElementById("title"), le = document.getElementById("lede"), box = h1.parentNode;
+  const ph = h1.cloneNode(), pl = le.cloneNode();
+  [ph, pl].forEach(el => { el.removeAttribute("id"); el.style.cssText = "position:absolute;visibility:hidden;left:0;right:0;min-height:0"; });
+  box.style.position = "relative"; box.append(ph, pl);
+  let mh = fresh ? 0 : lockH[0], ml = fresh ? 0 : lockH[1];
+  const measure = () => TABS.forEach(t => { const [a, b] = headFor(t.id); ph.textContent = a; pl.textContent = b; mh = Math.max(mh, Math.ceil(ph.getBoundingClientRect().height)); ml = Math.max(ml, Math.ceil(pl.getBoundingClientRect().height)); });
+  // every tab, in the current toggle state and with any one toggle flipped, so a single click never grows the header
+  measure();
+  [cats, confs].forEach(o => Object.keys(o).forEach(k => { o[k] = !o[k]; measure(); o[k] = !o[k]; }));
+  ph.remove(); pl.remove();
+  lockH = [mh, ml];
+  h1.style.minHeight = mh + "px"; le.style.minHeight = ml + "px";
+};
+let rsz; window.addEventListener("resize", () => { clearTimeout(rsz); rsz = setTimeout(() => lockHead(true), 120); });
+if (document.fonts) document.fonts.ready.then(() => lockHead(true));
+
+// ---------- render
+const render = () => {
+  TABS.forEach(t => document.getElementById("t-" + t.id).setAttribute("aria-selected", t.id === current));
+  const { res, incs, code } = scenario(current);
+  const rk = rankOf(res.totals), rka = rankOf(ACTUAL.totals);
+  const T = document.getElementById("title"), L = document.getElementById("lede"), left = document.getElementById("left"), right = document.getElementById("right");
+  ctl.style.visibility = current === "actual" ? "hidden" : "";
+  [T.textContent, L.textContent] = headFor(current); lockHead();
+  document.getElementById("chartsec").hidden = current === "matrix";
+  document.getElementById("mxsec").hidden = current !== "matrix";
+  drawBoard(res, code);
+  if (current === "actual") {
+    left.innerHTML = standingsTable(res); right.innerHTML = ledger(compute(active()));
+  } else if (current === "equalized") {
+    left.innerHTML = standingsTable(res); right.innerHTML = ledger(res);
+  } else if (code) {
+    const all = INCIDENTS.filter(i => i.d === code), ex = EXCLUDED.filter(e => e.d === code);
+    left.innerHTML = standingsTable(res, code);
+    right.innerHTML = `<h2>What went wrong for ${esc(last(code))}</h2>` + (all.length ? all.map(i => incCard(i, res)).join("") : `<p class="note">Nothing counted.</p>`) +
+      (ex.length ? `<h2 style="margin-top:22px">Not counted (his own doing)</h2>` + ex.map(e => `<div class="inc"><div class="rd">${e.r}<small>${esc(RNAME[e.r])}</small></div><div><p style="margin:0">${esc(e.why)}</p></div><div></div></div>`).join("") : "");
+  } else if (current === "matrix") {
+    document.getElementById("mxsec").innerHTML = matrix();
+    left.innerHTML = standingsTable(res); right.innerHTML = ledger(res);
+  } else {
+    left.innerHTML = `<h2>Not counted</h2>` + EXCLUDED.map(e => `<div class="inc"><div class="rd">${e.r}<small>${esc(RNAME[e.r])}</small></div><div><h3><span class="dot" style="--c:${cvar(e.d)}"></span>${esc(D[e.d].name)}</h3><p>${esc(e.why)}</p></div><div></div></div>`).join("");
+    right.innerHTML = `<h2>Counted</h2>` + [...INCIDENTS].sort((a, b) => ROUNDS.findIndex(r => r.id === a.r) - ROUNDS.findIndex(r => r.id === b.r)).map(i => incCard(i, compute([i]))).join("");
+  }
+};
+const go = id => { current = id; try { history.replaceState(null, "", "#" + id); } catch (e) { location.hash = id; } render(); };
+const fromHash = () => { const h = location.hash.slice(1); if (TABS.some(t => t.id === h)) current = h; render(); };
+window.addEventListener("hashchange", fromHash);
+fromHash();
+}
+</script>
+</body>
+</html>

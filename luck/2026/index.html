@@ -82,6 +82,14 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 details{margin-top:24px;border-top:1px solid var(--line);padding-top:12px}
 summary{cursor:pointer;font-weight:700}
 [hidden]{display:none!important}
+.scrub{display:grid;grid-template-columns:auto minmax(0,1fr) 15em;gap:10px 14px;align-items:center;margin:14px 0 0;font-size:14px}
+.scrub input{width:100%;accent-color:var(--red);height:28px;margin:0;cursor:pointer}
+.scrub .at{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.scrub .at small{color:var(--mute);font-weight:400}
+.scrub button{font:600 14px "Titillium Web",sans-serif;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:99px;padding:5px 14px;min-height:36px;min-width:5.2em;cursor:pointer}
+.ticks{grid-column:2;display:flex;justify-content:space-between;font-size:11px;color:var(--mute);margin-top:-8px;padding-inline:4px}.ticks span{width:0;display:flex;justify-content:center;white-space:nowrap}
+@media(max-width:1100px){.ticks span:nth-child(even){visibility:hidden}}@media(max-width:700px){.ticks span{visibility:hidden}.ticks span:first-child,.ticks span:last-child{visibility:visible}}
+#autonote{margin:6px 0 0}
+@media(max-width:560px){.scrub{grid-template-columns:auto minmax(0,1fr)}.scrub .at{grid-column:1/-1;grid-row:1}.ticks{grid-column:2}}
 @media(max-width:820px){.lower{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:560px){.controls{flex-wrap:nowrap;overflow-x:auto;padding-bottom:8px}.chip{flex:none}.grid b{display:none}.name i{display:block;font-size:12px}.name br{display:none}.name span.full{display:none}.val small{font-size:12px}.inc{grid-template-columns:4em minmax(0,1fr) auto;gap:2px 10px}table{font-size:14px}th,td{padding:6px 4px}.legend{margin-top:72px}}
 @media(prefers-reduced-motion:reduce){.bar,.col,.gain,.lost,.val{transition:none}}
@@ -103,8 +111,10 @@ summary{cursor:pointer;font-weight:700}
   <div class="wrap">
     <div class="controls" id="controls"><span>Counting:</span></div>
     <section id="chartsec">
+      <div class="scrub" id="scrub"><button id="play" type="button">▶ Play</button><input type="range" id="rng" min="1" step="1" aria-label="Show the standings after this round"><span class="at" id="at"></span><div class="ticks" id="ticks"></div></div>
       <div class="board" id="board" aria-describedby="title"></div>
       <div class="legend" id="legend"></div>
+      <p class="note" id="autonote" hidden></p>
     </section>
     <section id="mxsec" hidden></section>
     <div class="lower">
@@ -113,7 +123,7 @@ summary{cursor:pointer;font-weight:700}
     </div>
     <details>
       <summary>How the recount works</summary>
-      <p class="note" id="method">Each incident puts the driver back where he was running (or would clearly have finished) and slots him in directly ahead of whoever actually finished there. Everyone from that spot down moves back one place and is re-scored with 25-18-15-12-10-8-6-4-2-1 (sprint 8 to 1). That's why one driver's luck costs others points. When several incidents hit the same race, all the restored drivers are slotted in together, so the knock-on effects stack. Only bad luck is removed. Good luck stays (<span id="goodluck"></span>), and so do driver errors and penalties drivers earned. Counterfactual positions are judgement calls from race reports checked against several outlets; each one is marked high, medium or low confidence. The actual totals reproduce the official standings exactly. <span id="remaining"></span></p>
+      <p class="note" id="method">Each incident puts the driver back where he was running (or would clearly have finished) and slots him in directly ahead of whoever actually finished there. Everyone from that spot down moves back one place and is re-scored with <span id="ptsrule"></span>. That's why one driver's luck costs others points. When several incidents hit the same race, all the restored drivers are slotted in together, so the knock-on effects stack. Only bad luck is removed. Good luck stays (<span id="goodluck"></span>), and so do driver errors and penalties drivers earned. <span id="sourcerule">Counterfactual positions are judgement calls from race reports checked against several outlets; each one is marked high, medium or low confidence.</span> The actual totals reproduce the official standings exactly. <span id="remaining"></span></p>
     </details>
   </div>
 </main>
@@ -365,13 +375,17 @@ function buildSession(round, kind) {
   return { list, absent };
 }
 
-function scoreSession(list, kind) {
+// round.mult: half or double points (Malaysia 2009, Spa 2021, Abu Dhabi 2014); round.fl: fastest-lap or other bonus
+// points as actually awarded, kept as they were in every recount
+function scoreSession(list, kind, round) {
   const table = kind === "S" ? SPRINT_PTS : RACE_PTS;
+  const m = kind === "R" && round && round.mult ? round.mult : 1;
   const out = {};
   list.forEach((el, idx) => {
     if (!el.tracked) return;
-    out[el.id] = { pos: el.dnf ? null : idx + 1, pts: el.dnf ? 0 : (table[idx] || 0) };
+    out[el.id] = { pos: el.dnf ? null : idx + 1, pts: el.dnf ? 0 : (table[idx] || 0) * m };
   });
+  if (kind === "R" && round && round.fl) Object.entries(round.fl).forEach(([c, v]) => { if (out[c]) out[c].pts += v; });
   return out;
 }
 
@@ -404,11 +418,11 @@ function applyIncidents(session, incsIn) {
   return list;
 }
 
-// Returns { totals: {code: pts}, rounds: [{id, R:{code:{pos,pts}}, S:...}] }
+// Returns { totals: {code: pts}, rounds: [{id, R:{code:{pos,pts}}, S:...}], cum: [totals after round 1, 2, ...] }
 function compute(activeIncidents) {
   const totals = {};
   DRIVERS.forEach(d => totals[d.code] = 0);
-  const rounds = [];
+  const rounds = [], cum = [];
   ROUNDS.forEach(round => {
     const rr = { id: round.id, name: round.name };
     ["R", "S"].forEach(kind => {
@@ -416,13 +430,14 @@ function compute(activeIncidents) {
       if (!sess) return;
       const incs = activeIncidents.filter(i => i.r === round.id && i.s === kind);
       const list = incs.length ? applyIncidents(sess, incs) : sess.list;
-      const sc = scoreSession(list, kind);
+      const sc = scoreSession(list, kind, round);
       rr[kind] = sc;
       Object.entries(sc).forEach(([c, v]) => totals[c] += v.pts);
     });
     rounds.push(rr);
+    cum.push({ ...totals });
   });
-  return { totals, rounds };
+  return { totals, rounds, cum };
 }
 
 if (typeof module !== "undefined") module.exports = { compute };
@@ -434,8 +449,8 @@ const TEAMC = { Mercedes: "MER", "Red Bull": "RBR", Ferrari: "FER", McLaren: "MC
 const HATCH = new Set(DRIVERS.filter((d, i) => DRIVERS.findIndex(x => x.team === d.team) < i).map(d => d.code));   // second driver of each team
 const D = Object.fromEntries(DRIVERS.map(d => [d.code, d]));
 const RNAME = Object.fromEntries(ROUNDS.map(r => [r.id, r.name]));
-const cvar = c => `var(--${TEAMC[D[c].team]})`;
-const last = n => D[n].name.split(" ").slice(-1)[0];
+const cvar = c => TEAMC[D[c].team] && !SEASON.auto ? `var(--${TEAMC[D[c].team]})` : D[c].color;   // past seasons: that year's livery colours
+const last = n => D[n].short || D[n].name.split(" ").slice(-1)[0];
 const esc = s => String(s).replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
 const sgn = n => (n > 0 ? "+" : n < 0 ? "−" : "±") + Math.abs(n);
 const ord = n => n == null ? "DNF" : "P" + n;
@@ -443,7 +458,13 @@ const cats = Object.fromEntries(Object.entries(CATEGORIES).map(([k, v]) => [k, v
 const confs = { high: true, med: true, low: true };
 const CONFL = { high: "High-confidence calls", med: "Medium", low: "Low (speculative)" };
 const ACTUAL = compute([]);
-const MAXS = 480;
+const NR = ROUNDS.length;
+let upto = NR;                                   // slider: standings after this many rounds
+const at = res => res.cum[upto - 1];
+// one fixed scale per season (the biggest total any filter combination can reach), so bars grow as the slider moves
+const PEAK = Math.max(...Object.values(compute(INCIDENTS).totals), ...Object.values(ACTUAL.totals), 10);
+const STEP = [5, 10, 20, 25, 50, 100, 200].find(v => PEAK / v <= 5) || 100;
+const MAXS = Math.ceil(PEAK * 1.12 / STEP) * STEP;
 
 const TABS = [
   { id: "actual", label: "Current standings" },
@@ -455,7 +476,8 @@ const TABS = [
 let current = "equalized";
 
 const rankOf = totals => {
-  const arr = DRIVERS.map(d => d.code).sort((a, b) => (totals[b] - totals[a]) || (ACTUAL.totals[b] - ACTUAL.totals[a]));
+  const ref = at(ACTUAL);
+  const arr = DRIVERS.map(d => d.code).sort((a, b) => (totals[b] - totals[a]) || (ref[b] - ref[a]) || (ACTUAL.totals[b] - ACTUAL.totals[a]));
   return Object.fromEntries(arr.map((c, i) => [c, i]));
 };
 const active = () => INCIDENTS.filter(i => cats[i.cat] && confs[i.conf]);
@@ -494,7 +516,7 @@ ctl.addEventListener("click", e => { const b = e.target.closest(".chip"); if (!b
 
 // ---------- board (built once, then animated)
 const board = document.getElementById("board");
-board.innerHTML = [100, 200, 300, 400].map(v => `<div class="grid" style="bottom:${v / MAXS * 100}%"><b>${v}</b></div>`).join("") +
+board.innerHTML = Array.from({ length: Math.floor((MAXS - 1) / STEP) }, (_, i) => (i + 1) * STEP).map(v => `<div class="grid" style="bottom:${v / MAXS * 100}%"><b>${v}</b></div>`).join("") +
   DRIVERS.map(d => `<div class="bar${HATCH.has(d.code) ? " hatch" : ""}" id="b-${d.code}" tabindex="0" style="--c:${cvar(d.code)};width:12.5%">
     <div class="lost"></div><div class="col"></div><div class="gain"></div>
     <div class="val"></div><div class="name"><b>${d.code}</b><span class="full">${esc(last(d.code))}</span><br><i></i></div></div>`).join("");
@@ -504,11 +526,37 @@ document.getElementById("legend").innerHTML =
   `<span><i style="border:2px dashed var(--mute)"></i>Points lost to someone else's luck being restored</span>` +
   `<span>Hatched bar = second driver in the team</span>`;
 
+// ---------- round slider: scrub the season; every tab and filter keeps working on the round shown
+const rng = document.getElementById("rng"), playB = document.getElementById("play"), atEl = document.getElementById("at");
+rng.max = NR; rng.value = NR;
+document.getElementById("ticks").innerHTML = ROUNDS.map(r => `<span>${esc(r.id)}</span>`).join("");
+const setAt = () => { atEl.innerHTML = `After ${esc(ROUNDS[upto - 1].name)} <small>round ${upto} of ${NR}${upto === NR ? (SEASON.final ? ", final" : "") : ""}</small>`; };
+let timer = null;
+const stop = () => { clearInterval(timer); timer = null; playB.textContent = "▶ Play"; };
+rng.addEventListener("input", () => { stop(); upto = +rng.value; setAt(); render(); });
+playB.addEventListener("click", () => {
+  if (timer) return stop();
+  if (upto >= NR) upto = 0;
+  playB.textContent = "❚❚ Pause";
+  const step = () => { if (upto >= NR) return stop(); upto += 1; rng.value = upto; setAt(); render(); };
+  step(); timer = setInterval(step, 850);
+});
+setAt();
+const ptsTxt = a => a.join("-");
+document.getElementById("ptsrule").textContent = ptsTxt(RACE_PTS) + (ROUNDS.some(r => r.sprint) ? ` (sprint ${ptsTxt(SPRINT_PTS)})` : "") +
+  (ROUNDS.some(r => r.mult) ? `; ${ROUNDS.filter(r => r.mult).map(r => `${r.name} counted ${r.mult === 2 ? "double" : "half"}`).join(", ")}` : "") +
+  (ROUNDS.some(r => r.fl) ? "; fastest-lap points stay with whoever actually got them" : "");
+if (SEASON.auto) {
+  const hand = INCIDENTS.filter(i => !i.auto).length;
+  document.getElementById("sourcerule").textContent = `For ${SEASON.year} the incident list is generated from the Ergast/Jolpica race archive: each retirement's recorded reason (engine, gearbox, puncture, disqualification...) and where he was running over his last laps before it. ${hand} incidents were added or corrected by hand from widely reported accounts (who caused a crash, wins lost without retiring, missed races). Crashes the archive calls an accident or spin count as his own error; collisions nobody checked sit in their own category, off by default. Confidence comes from how much of the race was left.`;
+  const an = document.getElementById("autonote"); an.hidden = false;
+  an.textContent = `Rougher than 2025–26: built from the race archive's retirement reasons, with ${hand} incidents checked by hand. Things that didn't end a race (slow stops, strategy, damage) are mostly missing. See "How the recount works".`;
+}
 const tip = document.getElementById("tip");
 let lastRes = ACTUAL;
 const showTip = (code, el) => {
-  const a = ACTUAL.totals[code], s = lastRes.totals[code], ra = rankOf(ACTUAL.totals)[code] + 1, rs = rankOf(lastRes.totals)[code] + 1;
-  tip.innerHTML = `<b>${esc(D[code].name)}</b><br>Actual: ${a} pts, P${ra}` + (current === "actual" ? "" : `<br>This view: ${s} pts, P${rs} (${sgn(s - a)})`);
+  const a = at(ACTUAL)[code], s = at(lastRes)[code], ra = rankOf(at(ACTUAL))[code] + 1, rs = rankOf(at(lastRes))[code] + 1;
+  tip.innerHTML = `<b>${esc(D[code].name)}</b>${upto < NR ? `<br>After ${esc(ROUNDS[upto - 1].name)}` : ""}<br>Actual: ${a} pts, P${ra}` + (current === "actual" ? "" : `<br>This view: ${s} pts, P${rs} (${sgn(s - a)})`);
   const br = el.getBoundingClientRect();
   tip.style.left = Math.max(8, Math.min(window.scrollX + br.left + br.width / 2 - 110, window.scrollX + document.documentElement.clientWidth - 248)) + "px";
   tip.style.top = (window.scrollY + br.top + 10) + "px"; tip.style.opacity = 1;
@@ -521,9 +569,9 @@ DRIVERS.forEach(d => {
 
 const drawBoard = (res, focus) => {
   lastRes = res;
-  const rk = rankOf(res.totals), rka = rankOf(ACTUAL.totals);
+  const T = at(res), TA = at(ACTUAL), rk = rankOf(T), rka = rankOf(TA);
   DRIVERS.forEach(d => {
-    const c = d.code, el = document.getElementById("b-" + c), a = ACTUAL.totals[c], s = res.totals[c];
+    const c = d.code, el = document.getElementById("b-" + c), a = TA[c], s = T[c];
     const base = Math.min(a, s), h = v => (v / MAXS * 100) + "%";
     el.style.left = (rk[c] * 12.5) + "%";
     el.querySelector(".col").style.height = h(base);
@@ -541,11 +589,11 @@ const drawBoard = (res, focus) => {
 
 // ---------- lower panels
 const standingsTable = (res, focus) => {
-  const rk = rankOf(res.totals), rka = rankOf(ACTUAL.totals);
+  const T = at(res), TA = at(ACTUAL), rk = rankOf(T), rka = rankOf(TA);
   const rows = DRIVERS.map(d => d.code).sort((a, b) => rk[a] - rk[b]);
-  const same = res === ACTUAL;
-  return `<h2>${same ? (SEASON.final ? "Final standings" : "Standings after " + SEASON.after) : "Recounted standings"}</h2><div class="scroll"><table><thead><tr><th class="n">Pos</th><th>Driver</th><th class="n">Actual</th>${same ? "" : `<th class="n">Recount</th><th class="n">Δ</th>`}<th class="n">Gap</th></tr></thead><tbody>` +
-    rows.map((c, i) => { const a = ACTUAL.totals[c], s = res.totals[c], mv = rka[c] - rk[c], lead = res.totals[rows[0]];
+  const same = res === ACTUAL, part = upto < NR ? ` after ${ROUNDS[upto - 1].name} (round ${upto})` : "";
+  return `<h2>${same ? (part ? "Standings" + part : SEASON.final ? "Final standings" : "Standings after " + SEASON.after) : "Recounted standings" + part}</h2><div class="scroll"><table><thead><tr><th class="n">Pos</th><th>Driver</th><th class="n">Actual</th>${same ? "" : `<th class="n">Recount</th><th class="n">Δ</th>`}<th class="n">Gap</th></tr></thead><tbody>` +
+    rows.map((c, i) => { const a = TA[c], s = T[c], mv = rka[c] - rk[c], lead = T[rows[0]];
       return `<tr${focus === c ? ' style="font-weight:700"' : ""}><td class="n">${i + 1}${mv ? `<small> ${mv > 0 ? "▲" : "▼"}${Math.abs(mv)}</small>` : ""}</td><td><span class="dot" style="--c:${cvar(c)}"></span>${esc(D[c].name)}</td><td class="n">${a}</td>${same ? "" : `<td class="n"><b>${s}</b></td><td class="n">${s === a ? "–" : sgn(s - a)}</td>`}<td class="n">${i ? "−" + (lead - s) : "–"}</td></tr>`; }).join("") + `</tbody></table></div>`;
 };
 const incCard = (inc, res) => {

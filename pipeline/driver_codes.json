@@ -1,0 +1,12 @@
+{
+ "_note": "Three-letter codes reused by different drivers: the earlier driver gets another code so all-seasons records never mix two people. Keys are 'forename surname' as in the Ergast tables.",
+ "codes": {
+  "Christijan Albers": "ALS",
+  "Robert Doornbos": "DRB",
+  "Rio Haryanto": "HRY",
+  "Michael Schumacher": "SCH",
+  "Ralf Schumacher": "RSC",
+  "Giorgio Pantano": "PNT",
+  "Jean-Éric Vergne": "JEV"
+ }
+}

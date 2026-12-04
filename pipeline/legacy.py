@@ -19,8 +19,7 @@ rd = lambda name: pd.read_csv(os.path.join(RD, "data", name + ".csv"), na_values
 
 # The same three letters were reused by different drivers over the years; the earlier one gets another code
 # so all-seasons records never mix two people.
-RENAME = {("Christijan", "Albers"): "ALS", ("Robert", "Doornbos"): "DRB", ("Rio", "Haryanto"): "HRY",
-          ("Michael", "Schumacher"): "SCH", ("Ralf", "Schumacher"): "RSC", ("Giorgio", "Pantano"): "PNT", ("Jean-Éric", "Vergne"): "JEV"}
+RENAME = {tuple(k.split(" ", 1)): v for k, v in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "driver_codes.json")))["codes"].items()}
 TEAM_NAME = {"Haas F1 Team": "Haas", "Spyker MF1": "Spyker", "MF1": "Midland", "Alpine F1 Team": "Alpine", "RB F1 Team": "RB"}
 TEAM_YEAR_NAME = {("Lotus", 2010): "Lotus Racing", ("Lotus", 2011): "Team Lotus", ("Renault", 2011): "Lotus Renault"}
 TEAM_COLOUR = {"Ferrari": "dc0000", "Red Bull": "1e41ff", "Williams": "005aff", "Mercedes": "00d2be", "Brawn": "b8e000",

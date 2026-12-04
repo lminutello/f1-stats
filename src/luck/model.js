@@ -23,13 +23,17 @@ function buildSession(round, kind) {
   return { list, absent };
 }
 
-function scoreSession(list, kind) {
+// round.mult: half or double points (Malaysia 2009, Spa 2021, Abu Dhabi 2014); round.fl: fastest-lap or other bonus
+// points as actually awarded, kept as they were in every recount
+function scoreSession(list, kind, round) {
   const table = kind === "S" ? SPRINT_PTS : RACE_PTS;
+  const m = kind === "R" && round && round.mult ? round.mult : 1;
   const out = {};
   list.forEach((el, idx) => {
     if (!el.tracked) return;
-    out[el.id] = { pos: el.dnf ? null : idx + 1, pts: el.dnf ? 0 : (table[idx] || 0) };
+    out[el.id] = { pos: el.dnf ? null : idx + 1, pts: el.dnf ? 0 : (table[idx] || 0) * m };
   });
+  if (kind === "R" && round && round.fl) Object.entries(round.fl).forEach(([c, v]) => { if (out[c]) out[c].pts += v; });
   return out;
 }
 
@@ -62,11 +66,11 @@ function applyIncidents(session, incsIn) {
   return list;
 }
 
-// Returns { totals: {code: pts}, rounds: [{id, R:{code:{pos,pts}}, S:...}] }
+// Returns { totals: {code: pts}, rounds: [{id, R:{code:{pos,pts}}, S:...}], cum: [totals after round 1, 2, ...] }
 function compute(activeIncidents) {
   const totals = {};
   DRIVERS.forEach(d => totals[d.code] = 0);
-  const rounds = [];
+  const rounds = [], cum = [];
   ROUNDS.forEach(round => {
     const rr = { id: round.id, name: round.name };
     ["R", "S"].forEach(kind => {
@@ -74,13 +78,14 @@ function compute(activeIncidents) {
       if (!sess) return;
       const incs = activeIncidents.filter(i => i.r === round.id && i.s === kind);
       const list = incs.length ? applyIncidents(sess, incs) : sess.list;
-      const sc = scoreSession(list, kind);
+      const sc = scoreSession(list, kind, round);
       rr[kind] = sc;
       Object.entries(sc).forEach(([c, v]) => totals[c] += v.pts);
     });
     rounds.push(rr);
+    cum.push({ ...totals });
   });
-  return { totals, rounds };
+  return { totals, rounds, cum };
 }
 
 if (typeof module !== "undefined") module.exports = { compute };

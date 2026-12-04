@@ -1,0 +1,673 @@
+{
+ "2005": {
+  "RAI-EUR": {
+   "cat": "tyre",
+   "conf": "low",
+   "anchor": 1,
+   "title": "Suspension broke on the last lap while leading",
+   "note": "His flat-spotted front tyre (from his own lock-up) shook the suspension apart on the final lap; the one-tyre-per-race rule stopped McLaren changing it. Restored to 1st, low confidence because the lock-up was his."
+  },
+  "MON-CAN": {
+   "exclude": "Disqualified for leaving the pit lane against a red light: his own error."
+  },
+  "MON-BEL": {
+   "cat": "hit",
+   "conf": "med",
+   "title": "Hit by the lapped Pizzonia while 2nd",
+   "note": "Pizzonia's Williams collided with him while being lapped with four laps left. Restored to 2nd."
+  },
+  "ALO-USA": {
+   "cat": "tyre",
+   "conf": "low",
+   "title": "Michelin teams withdrew at Indianapolis",
+   "note": "Michelin couldn't guarantee its tyres through the banked Turn 13, so all 14 Michelin cars pulled in after the formation lap and only six cars raced. Restored to his grid slot, low confidence."
+  },
+  "RAI-USA": {
+   "cat": "tyre",
+   "conf": "low",
+   "title": "Michelin teams withdrew at Indianapolis",
+   "note": "Michelin couldn't guarantee its tyres through the banked Turn 13, so all 14 Michelin cars pulled in after the formation lap and only six cars raced. Restored to his grid slot, low confidence."
+  },
+  "MON-USA": {
+   "cat": "tyre",
+   "conf": "low",
+   "title": "Michelin teams withdrew at Indianapolis",
+   "note": "Michelin couldn't guarantee its tyres through the banked Turn 13, so all 14 Michelin cars pulled in after the formation lap and only six cars raced. Restored to his grid slot, low confidence."
+  },
+  "FIS-USA": {
+   "cat": "tyre",
+   "conf": "low",
+   "title": "Michelin teams withdrew at Indianapolis",
+   "note": "Michelin couldn't guarantee its tyres through the banked Turn 13, so all 14 Michelin cars pulled in after the formation lap and only six cars raced. Restored to his grid slot, low confidence."
+  },
+  "TRU-USA": {
+   "cat": "tyre",
+   "conf": "low",
+   "title": "Michelin teams withdrew at Indianapolis",
+   "note": "Michelin couldn't guarantee its tyres through the banked Turn 13, so all 14 Michelin cars pulled in after the formation lap and only six cars raced. Restored to his grid slot, low confidence."
+  }
+ },
+ "2006": {
+  "RAI-HUN": {
+   "exclude": "Ran into the back of the lapped Liuzzi: his error."
+  },
+  "RAI-USA": {
+   "cat": "hit",
+   "conf": "low",
+   "title": "Rear-ended by team-mate Montoya at the start",
+   "note": "Montoya hit him into Turn 2 and triggered a pile-up. Restored to his grid slot."
+  },
+  "MON-USA": {
+   "exclude": "Hit his own team-mate Räikkönen at the start."
+  }
+ },
+ "2007": {
+  "MAS-CAN": {
+   "exclude": "Disqualified for leaving the pit lane against a red light: his own error."
+  },
+  "FIS-CAN": {
+   "exclude": "Disqualified for leaving the pit lane against a red light: his own error."
+  },
+  "HAM-CHN": {
+   "cat": "team",
+   "conf": "low",
+   "anchor": 2,
+   "title": "Left out on worn-out tyres, beached at pit entry",
+   "note": "McLaren kept him out on destroyed intermediates; Räikkönen passed him and he slid into the gravel at the pit entry. Part team call, part his slide. Restored to 2nd."
+  },
+  "_add": {
+   "add": [
+    {
+     "d": "HAM",
+     "r": "BRA",
+     "s": "R",
+     "anchor": 5,
+     "cat": "mech",
+     "conf": "low",
+     "title": "Gearbox glitch in the title decider",
+     "note": "A gearbox problem around lap 8 cost him about 30 seconds and dropped him to 18th; he recovered to 7th. 5th would have made him champion. Restored to 5th, low confidence (he'd also run wide on lap 1)."
+    },
+    {
+     "d": "KUB",
+     "r": "USA",
+     "s": "R",
+     "anchor": 6,
+     "remove": 8,
+     "cat": "injury",
+     "conf": "low",
+     "title": "Missed race after his Montreal crash",
+     "note": "Kept out by doctors after his huge Canada accident; stand-in Vettel finished 8th. Given 6th, about his usual level."
+    }
+   ]
+  }
+ },
+ "2008": {
+  "HAM-CAN": {
+   "exclude": "Drove into the back of Räikkönen at the red pit-exit light."
+  },
+  "RAI-CAN": {
+   "cat": "hit",
+   "conf": "high",
+   "title": "Hit by Hamilton while waiting at the pit-exit light",
+   "note": "Stopped at the red light at the end of the pit lane when Hamilton ran into him. Restored to where he was running."
+  },
+  "ALO-EUR": {
+   "cat": "hit",
+   "conf": "low",
+   "title": "Hit by Nakajima on lap 1",
+   "note": "Nakajima ran into the back of him on the opening lap. Restored to his grid slot."
+  },
+  "_add": {
+   "add": [
+    {
+     "d": "MAS",
+     "r": "SGP",
+     "s": "R",
+     "anchor": 3,
+     "cat": "team",
+     "conf": "med",
+     "title": "Released with the fuel hose still attached",
+     "note": "Leading from pole when the safety car came out; Ferrari's pit light released him with the hose still in the car, he dragged it down the pit lane and finished 13th. Restored to 3rd, ahead of Hamilton, whom he was leading at the time. He lost the title by a point."
+    }
+   ]
+  }
+ },
+ "2009": {
+  "HAM-AUS": {
+   "exclude": "Disqualified for misleading the stewards about the Trulli incident."
+  },
+  "VET-AUS": {
+   "exclude": "Collided with Kubica fighting for 2nd and was penalised."
+  },
+  "BUT-BEL": {
+   "cat": "hit",
+   "conf": "low",
+   "title": "Hit by Grosjean on lap 1",
+   "note": "Collected in the first-lap crash Grosjean started. Restored to his grid slot."
+  },
+  "HAM-BEL": {
+   "cat": "hit",
+   "conf": "low",
+   "title": "Hit by Alguersuari on lap 1",
+   "note": "Taken out in the same first-lap crash. Restored to his grid slot."
+  },
+  "WEB-ITA": {
+   "cat": "hit",
+   "conf": "low",
+   "title": "Tagged by Kubica on lap 1",
+   "note": "Kubica's front wing caught him on the opening lap. Restored to his grid slot."
+  }
+ },
+ "2010": {
+  "VET-AUS": {
+   "cat": "mech",
+   "conf": "high",
+   "title": "Front brake failure while leading",
+   "note": "A front-left brake/wheel failure pitched him off on lap 26 while comfortably leading from pole. Restored to 1st."
+  },
+  "VET-TUR": {
+   "exclude": "Turned into team-mate Webber while trying to pass for the lead; most blamed Vettel."
+  },
+  "BUT-BEL": {
+   "cat": "hit",
+   "conf": "med",
+   "title": "Hit by Vettel while 2nd",
+   "note": "Vettel lost control trying to pass and punctured his radiator. Restored to 2nd."
+  },
+  "HAM-ITA": {
+   "exclude": "Clipped Massa at the second corner: his error."
+  },
+  "ROS-KOR": {
+   "cat": "hit",
+   "conf": "med",
+   "title": "Collected by Webber's spin",
+   "note": "Webber spun off the wet kerb and slid back across the track into him. Restored to where he was running."
+  },
+  "_add": {
+   "add": [
+    {
+     "d": "VET",
+     "r": "BHR",
+     "s": "R",
+     "anchor": 1,
+     "cat": "mech",
+     "conf": "high",
+     "title": "Spark plug failure while leading",
+     "note": "Led from pole until a spark plug failed and he lost power, finishing 4th. Restored to 1st."
+    },
+    {
+     "d": "ALO",
+     "r": "ABU",
+     "s": "R",
+     "anchor": 4,
+     "cat": "team",
+     "conf": "low",
+     "title": "Ferrari pitted early to cover Webber",
+     "note": "Ferrari brought him in to cover Webber, he got stuck behind Petrov for the rest of the race and finished 7th. 4th would have won him the title. Restored to 4th."
+    }
+   ]
+  }
+ },
+ "2011": {
+  "ROS-AUS": {
+   "cat": "hit",
+   "conf": "med",
+   "title": "Hit by Barrichello",
+   "note": "Barrichello lunged down the inside and ended his race. Restored to where he was running."
+  },
+  "HAM-BEL": {
+   "exclude": "Moved across on Kobayashi and crashed: mostly his misjudgement."
+  },
+  "ROS-ITA": {
+   "cat": "hit",
+   "conf": "med",
+   "title": "Taken out by Liuzzi at the start",
+   "note": "Liuzzi slid across the grass into the first chicane and collected him. Restored to his grid slot."
+  },
+  "SCH-KOR": {
+   "cat": "hit",
+   "conf": "med",
+   "title": "Hit by Petrov",
+   "note": "Petrov braked too late and rammed him (Petrov penalised). Restored to where he was running."
+  },
+  "VET-ABU": {
+   "anchor": 1,
+   "conf": "med",
+   "title": "Puncture from pole at Turn 2",
+   "note": "His right-rear deflated on the first lap while leading from pole and he spun out. Restored to 1st."
+  }
+ },
+ "2012": {
+  "GRO-BEL": {
+   "exclude": "Caused the first-corner crash and was banned for the next race."
+  },
+  "ALO-BEL": {
+   "cat": "hit",
+   "conf": "med",
+   "title": "Wiped out by Grosjean's first-corner crash",
+   "note": "Grosjean's car flew over his at La Source. Restored to his grid slot."
+  },
+  "HAM-BEL": {
+   "cat": "hit",
+   "conf": "med",
+   "title": "Hit by Grosjean at the start",
+   "note": "Grosjean moved across into him and triggered the pile-up. Restored to his grid slot."
+  },
+  "ALO-JPN": {
+   "cat": "hit",
+   "conf": "med",
+   "title": "Punctured by Räikkönen at Turn 1",
+   "note": "Räikkönen clipped his rear tyre at the first corner. Restored to his grid slot."
+  },
+  "BUT-KOR": {
+   "cat": "hit",
+   "conf": "med",
+   "title": "Hit by Kobayashi on lap 1",
+   "note": "Kobayashi ran into him at Turn 3. Restored to his grid slot."
+  },
+  "HAM-EUR": {
+   "cat": "hit",
+   "conf": "high",
+   "title": "Taken out by Maldonado while 2nd",
+   "note": "Maldonado ran into him with two laps left (Maldonado penalised). Restored to 2nd."
+  },
+  "HAM-BRA": {
+   "cat": "hit",
+   "conf": "high",
+   "title": "Hit by Hülkenberg while leading",
+   "note": "Hülkenberg slid into him while challenging for the lead (Hülkenberg penalised). Restored to 1st."
+  }
+ },
+ "2013": {
+  "ALO-MAL": {
+   "exclude": "Broke his wing on Vettel's car at the start; Ferrari left him out and it failed. His contact."
+  },
+  "WEB-KOR": {
+   "cat": "hit",
+   "conf": "med",
+   "title": "Hit by Sutil",
+   "note": "Sutil ran into him and his car caught fire. Restored to where he was running."
+  },
+  "_add": {
+   "add": [
+    {
+     "d": "HAM",
+     "r": "GBR",
+     "s": "R",
+     "anchor": 1,
+     "cat": "tyre",
+     "conf": "med",
+     "title": "Tyre failure while leading",
+     "note": "His left-rear delaminated on lap 8 while leading, one of several Pirelli failures that day. Recovered to 4th. Restored to 1st."
+    },
+    {
+     "d": "RAI",
+     "r": "USA",
+     "s": "R",
+     "anchor": 5,
+     "cat": "injury",
+     "conf": "low",
+     "title": "Missed race: back surgery",
+     "note": "Missed the last two races for back surgery (he was also in a pay dispute with Lotus). Given 5th, about his level."
+    },
+    {
+     "d": "RAI",
+     "r": "BRA",
+     "s": "R",
+     "anchor": 5,
+     "cat": "injury",
+     "conf": "low",
+     "title": "Missed race: back surgery",
+     "note": "Second race missed after back surgery. Given 5th."
+    }
+   ]
+  }
+ },
+ "2014": {
+  "MAS-AUS": {
+   "cat": "hit",
+   "conf": "med",
+   "title": "Hit by Kobayashi at the start",
+   "note": "Kobayashi's brakes failed and he hit Massa at Turn 1. Restored to his grid slot."
+  },
+  "MAS-GBR": {
+   "cat": "hit",
+   "conf": "med",
+   "title": "Hit by Räikkönen's lap-1 crash",
+   "note": "Räikkönen rejoined across the track after running wide and Massa couldn't avoid him. Restored to his grid slot."
+  },
+  "MAS-CAN": {
+   "cat": "hit",
+   "conf": "high",
+   "title": "Hit by Pérez on the last lap",
+   "note": "Pérez moved under braking while defending and they crashed (Pérez penalised). Restored to where he was running."
+  },
+  "HAM-BEL": {
+   "cat": "hit",
+   "conf": "med",
+   "anchor": 2,
+   "title": "Punctured by Rosberg on lap 2",
+   "note": "Rosberg clipped his rear tyre while Hamilton was leading; Mercedes blamed Rosberg. He limped on and retired to save the engine. Restored to 2nd."
+  }
+ },
+ "2015": {
+  "BOT-AUS": {
+   "cat": "injury",
+   "conf": "med",
+   "title": "Back injury, didn't start",
+   "note": "A back injury from qualifying (he'd qualified 6th) ruled him out of the race. Restored to 6th.",
+   "anchor": 6
+  },
+  "BOT-SOC": {
+   "cat": "hit",
+   "conf": "high",
+   "title": "Hit by Räikkönen on the last lap",
+   "note": "Räikkönen dived in and crashed into him while Bottas was 3rd (Räikkönen penalised). Restored to 3rd.",
+   "anchor": 3
+  }
+ },
+ "2016": {
+  "HAM-ESP": {
+   "exclude": "Took each other out on lap 1; stewards called it a racing incident."
+  },
+  "ROS-ESP": {
+   "exclude": "Took each other out on lap 1; stewards called it a racing incident."
+  },
+  "VET-SOC": {
+   "cat": "hit",
+   "conf": "med",
+   "title": "Hit twice by Kvyat on lap 1",
+   "note": "Kvyat ran into him at Turn 2 and again at Turn 3. Restored to his grid slot."
+  },
+  "VET-MAL": {
+   "exclude": "Hit Rosberg at the first corner: his error."
+  },
+  "RAI-BRA": {
+   "exclude": "Crashed on his own in the rain."
+  }
+ },
+ "2017": {
+  "RAI-ESP": {
+   "cat": "hit",
+   "conf": "med",
+   "title": "Hit by Bottas at Turn 1",
+   "note": "Bottas tagged him into Verstappen at the first corner. Restored to his grid slot."
+  },
+  "VER-ESP": {
+   "cat": "hit",
+   "conf": "low",
+   "title": "Collected in the Bottas–Räikkönen contact",
+   "note": "Damaged when Räikkönen was pushed into him at Turn 1. Restored to his grid slot."
+  },
+  "VER-AUT": {
+   "cat": "hit",
+   "conf": "med",
+   "title": "Hit in Kvyat's lap-1 crash",
+   "note": "Kvyat locked up and pushed Alonso into him. Restored to his grid slot."
+  },
+  "RIC-HUN": {
+   "cat": "hit",
+   "conf": "med",
+   "title": "Hit by team-mate Verstappen",
+   "note": "Verstappen locked up and hit him at Turn 2 (Verstappen penalised). Restored to his grid slot."
+  },
+  "OCO-BRA": {
+   "cat": "hit",
+   "conf": "med",
+   "title": "Hit by Grosjean on lap 1",
+   "note": "Grosjean spun into him (Grosjean penalised), ending a long finishing streak. Restored to his grid slot."
+  }
+ },
+ "2018": {
+  "VER-AZE": {
+   "exclude": "Crashed into his team-mate Ricciardo while fighting for 4th."
+  },
+  "RIC-AZE": {
+   "exclude": "Crashed into his team-mate Verstappen while fighting for 4th."
+  },
+  "BOT-AZE": {
+   "conf": "high",
+   "title": "Debris puncture while leading",
+   "note": "Ran over debris and punctured with three laps left while leading. Restored to 1st."
+  },
+  "HUL-ESP": {
+   "cat": "hit",
+   "conf": "low",
+   "title": "Collected by Grosjean's spin",
+   "note": "Grosjean spun on lap 1 and Hülkenberg couldn't avoid him. Restored to his grid slot."
+  }
+ },
+ "2019": {
+  "LEC-MON": {
+   "exclude": "Hit the barrier while trying to pass: his error."
+  },
+  "LEC-BRA": {
+   "exclude": "Collided with team-mate Vettel."
+  },
+  "VET-BRA": {
+   "exclude": "Collided with team-mate Leclerc."
+  },
+  "_add": {
+   "add": [
+    {
+     "d": "LEC",
+     "r": "BHR",
+     "s": "R",
+     "anchor": 1,
+     "cat": "mech",
+     "conf": "high",
+     "title": "Engine problem while leading",
+     "note": "Led comfortably until a cylinder/engine problem cut his power with ten laps left; a late safety car saved 3rd. Restored to 1st."
+    }
+   ]
+  }
+ },
+ "2020": {
+  "LEC-STY": {
+   "exclude": "Hit his team-mate Vettel on lap 1."
+  },
+  "LEC-SAK": {
+   "exclude": "Caused the first-lap crash with Pérez and Verstappen (penalised)."
+  },
+  "VER-SAK": {
+   "cat": "hit",
+   "conf": "med",
+   "title": "Forced off by the Leclerc–Pérez crash",
+   "note": "Swerved to avoid Leclerc's crash on lap 1 and hit the wall. Restored to his grid slot."
+  },
+  "VER-TUS": {
+   "cat": "hit",
+   "conf": "low",
+   "title": "Collected in a lap-1 crash",
+   "note": "Lost power off the line and was hit by Gasly and Räikkönen at the first corner. Restored to his grid slot."
+  },
+  "_add": {
+   "add": [
+    {
+     "d": "PER",
+     "r": "GBR",
+     "s": "R",
+     "anchor": 6,
+     "cat": "injury",
+     "conf": "med",
+     "title": "Missed race: Covid-19",
+     "note": "Tested positive; stand-in Hülkenberg didn't start. Given 6th, his usual level."
+    },
+    {
+     "d": "PER",
+     "r": "70A",
+     "s": "R",
+     "anchor": 6,
+     "remove": 7,
+     "cat": "injury",
+     "conf": "med",
+     "title": "Missed race: Covid-19",
+     "note": "Still isolating; stand-in Hülkenberg finished 7th. Given 6th."
+    },
+    {
+     "d": "HAM",
+     "r": "SAK",
+     "s": "R",
+     "anchor": 1,
+     "remove": 9,
+     "cat": "injury",
+     "conf": "low",
+     "title": "Missed race: Covid-19",
+     "note": "Tested positive; stand-in Russell led until Mercedes' pit-stop mix-up and a puncture left him 9th. Given the win, low confidence."
+    }
+   ]
+  }
+ },
+ "2021": {
+  "VER-AZE": {
+   "cat": "tyre",
+   "conf": "high",
+   "anchor": 1,
+   "title": "Tyre failure while leading",
+   "note": "His left-rear tyre failed on the main straight with five laps left while leading. Restored to 1st."
+  },
+  "VER-GBR": {
+   "cat": "hit",
+   "conf": "med",
+   "title": "Hit by Hamilton at Copse",
+   "note": "Hamilton's move at Copse on lap 1 put him into the wall (Hamilton penalised). Restored to 1st.",
+   "anchor": 1
+  },
+  "BOT-HUN": {
+   "exclude": "Caused the first-corner crash (penalised)."
+  },
+  "PER-HUN": {
+   "cat": "hit",
+   "conf": "med",
+   "title": "Taken out in Bottas's first-corner crash",
+   "note": "Bottas braked late and hit Norris into Verstappen and Pérez. Restored to his grid slot."
+  },
+  "LEC-HUN": {
+   "cat": "hit",
+   "conf": "med",
+   "title": "Hit by Stroll at the first corner",
+   "note": "Stroll locked up and hit him (Stroll penalised). Restored to his grid slot."
+  },
+  "NOR-HUN": {
+   "cat": "hit",
+   "conf": "med",
+   "title": "Hit by Bottas at the first corner",
+   "note": "Bottas's lunge pushed him into Verstappen. Restored to his grid slot.",
+   "anchor": 3
+  },
+  "VER-ITA": {
+   "exclude": "Collided with Hamilton at the first chicane (Verstappen penalised)."
+  },
+  "HAM-ITA": {
+   "cat": "hit",
+   "conf": "med",
+   "title": "Taken out by Verstappen",
+   "note": "Verstappen's car landed on his at the first chicane (Verstappen penalised). Restored to where he was running."
+  },
+  "_add": {
+   "add": [
+    {
+     "d": "VER",
+     "r": "HUN",
+     "s": "R",
+     "anchor": 3,
+     "cat": "hit",
+     "conf": "low",
+     "title": "Damaged in Bottas's first-corner crash",
+     "note": "Norris was pushed into him at Turn 1; he limped home 9th with a wrecked floor. Restored to 3rd, low confidence."
+    },
+    {
+     "d": "HAM",
+     "r": "ABU",
+     "s": "R",
+     "anchor": 1,
+     "cat": "sc",
+     "conf": "med",
+     "title": "Final safety-car restart handled wrongly",
+     "note": "The race director let only the lapped cars between him and Verstappen unlap themselves and restarted with one lap left; the FIA's own review said the procedure was misapplied. Leading until then. Restored to 1st."
+    }
+   ]
+  }
+ },
+ "2022": {
+  "SAI-EMI": {
+   "cat": "hit",
+   "conf": "med",
+   "title": "Hit by Ricciardo at Turn 2",
+   "note": "Ricciardo tagged him on lap 1. Restored to his grid slot."
+  },
+  "RUS-GBR": {
+   "cat": "hit",
+   "conf": "low",
+   "title": "Caught up in the lap-1 Zhou crash",
+   "note": "Hit by Gasly at the start, then stopped to help at Zhou's crash. Restored to his grid slot."
+  },
+  "HAM-BEL": {
+   "exclude": "Turned in on Alonso on lap 1 and broke his car: his error."
+  },
+  "SAI-USA": {
+   "cat": "hit",
+   "conf": "med",
+   "title": "Hit by Russell at Turn 1",
+   "note": "Russell locked up and hit him (Russell penalised). Restored to his grid slot."
+  },
+  "_add": {
+   "add": [
+    {
+     "d": "LEC",
+     "r": "MON",
+     "s": "R",
+     "anchor": 1,
+     "cat": "team",
+     "conf": "med",
+     "title": "Ferrari's pit calls cost the win from pole",
+     "note": "Ferrari called him in, then tried to abort; he double-stacked behind Sainz and dropped to 4th. Restored to 1st."
+    },
+    {
+     "d": "LEC",
+     "r": "GBR",
+     "s": "R",
+     "anchor": 2,
+     "cat": "team",
+     "conf": "low",
+     "title": "Not pitted under the late safety car",
+     "note": "Leading, Ferrari left him out on old hards while the cars behind took softs; he fell to 4th. Restored to 2nd, behind Sainz."
+    }
+   ]
+  }
+ },
+ "2023": {
+  "LEC-AUS": {
+   "cat": "hit",
+   "conf": "low",
+   "title": "Hit by Stroll on lap 1",
+   "note": "Stroll ran into him at Turn 3. Restored to his grid slot."
+  },
+  "HAM-QAT": {
+   "exclude": "Collided with team-mate Russell at Turn 1; he took the blame."
+  },
+  "PER-MEX": {
+   "exclude": "Turned in on Leclerc at the first corner: his error."
+  }
+ },
+ "2024": {
+  "SAI-CAN": {
+   "exclude": "Spun and collected Albon."
+  },
+  "_add": {
+   "add": [
+    {
+     "d": "SAI",
+     "r": "SAU",
+     "s": "R",
+     "anchor": 3,
+     "remove": 7,
+     "cat": "injury",
+     "conf": "med",
+     "title": "Missed race: appendicitis",
+     "note": "Had his appendix out on race weekend; stand-in Bearman finished 7th. Given 3rd, behind the Red Bulls."
+    }
+   ]
+  }
+ }
+}
