@@ -77,7 +77,7 @@ h2{font-weight:900;font-size:22px;margin:0 0 8px;line-height:1.15}
 details{margin:28px 0 48px;border-top:1px solid var(--line);padding-top:12px}
 summary{cursor:pointer;font-weight:700}
 details p,details li{color:var(--mute);font-size:15px;max-width:86ch}
-details b{color:var(--ink)}
+details b{color:var(--ink)}details a{color:inherit}
 [hidden]{display:none!important}
 @media(max-width:900px){.row{grid-template-columns:2.2em minmax(0,1fr) 4em;}.row .bar{grid-column:2/4;grid-row:2}.row .st{grid-column:2/4;grid-row:3}.row .act{grid-column:3;grid-row:1;justify-self:end;display:none}.hd{display:none}.two{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:560px){.controls{flex-wrap:nowrap;overflow-x:auto;padding-bottom:8px}.chip{flex:none}input[type=search]{flex:none;width:11em}.cmp{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.cmp .swap{grid-column:1/-1;grid-row:2}.mt{font-size:14px}}
@@ -110,11 +110,14 @@ details b{color:var(--ink)}
       <summary>How the rankings are made</summary>
       <p><b>Data.</b> Every World Championship race and qualifying session since 1950, from F1DB with the latest races from Ergast/Jolpica, cross-checked on every build (points against the standings since 1991, career totals against the official records, finishing orders between the two databases). The Indianapolis 500 (part of the championship 1950–60) is left out. Ranked: drivers with 40+ starts or a world title.</p>
       <p><b>Results</b> is achievement. Titles 30%, wins 22%, points 16% (today's 25-18-15… system applied to every finish so eras compare), podiums 12%, poles 10%, top-three championship finishes 10%. Each season counts as if it had 20 races, so a win in a 7-race 1950s season is worth about three. Each part is scaled against the best in the pool, so 100 would be best at everything.</p>
-      <p><b>Talent</b> separates the driver from the car. One model is fitted to every race and every qualifying session: result = driver + that driver's form that season + car (constructor, entrant and year). Team-mates sharing a car pin down the driver part, and drivers who change teams chain every era together. Results are on a normal-score scale, so beating your team-mate to the win counts for more than beating him to 14th. Driver-error crashes count as last; mechanical failures, collisions and disqualifications are left out. Qualifying and race count half each. This is the same idea as the academic driver-vs-car studies (Bell et al., 2016).</p>
-      <p><b>Peak</b> is the best three-season stretch of that same rating (driver + that season's form). <b>Overall</b> = 40% results, 35% talent, 25% peak.</p>
+      <p><b>Talent</b> = 65% model + 35% experts. Nobody can measure talent directly, so this stacks up every angle there is data for and says where each one is weak.</p>
+      <p><b>The model</b> only ever compares team-mates in the same car, then chains those comparisons across teams and eras. Three measures: <b>one-lap speed</b> (the actual qualifying time gap to each team-mate, every session since 1950, converted to its modern equivalent because team-mates were <span id="qgap"></span>); <b>race results against the car</b> (finishing positions as driver + season form + car; own crashes count as last, mechanical failures and being hit are left out); and from 2005 <b>clean-air race pace</b> from this site's lap-time model. Where all three exist they count 35/35/30, otherwise the first two count half each.</p>
+      <p><b>Age.</b> Each measure has an age and experience curve fitted from the data (<span id="agecurve"></span>). A driver is rated at the best point on that curve he actually raced at. So late-career seasons don't drag a rating down (the published Bell study had Schumacher 9th because of 2010–12), and nobody gets credit for a prime he never showed.</p>
+      <p><b>Experts</b> is opinion, on purpose: people who raced against or ran these drivers know things results can't show. Three parts: all-time lists, season votes (the best five seasons count), and published studies. A source counts for a driver only if 60% of his career was behind him when it came out, so a 2009 poll doesn't mark down someone who'd raced three seasons. Thin evidence gets less weight. Drivers too new for any source get the score experts typically give that model rating. Sources: <span id="sources"></span>.</p>
+      <p><b>Peak</b> is the best three-season stretch of the model's one-lap and race rating, at his actual age. <b>Overall</b> = 40% results, 35% talent, 25% peak.</p>
       <p><b>Race pace (2005+)</b> chains this site's clean-air race-pace gaps between team-mates into one rating, in % of lap time against the average driver in the data. It's the most direct speed measure, but it only exists from 2005.</p>
-      <p><b>Modern weighting</b> is your Messi-versus-Pelé switch, but measured rather than assumed. In shallow fields (works stars against amateurs and privateers) the best drivers beat their team-mates by far more, so driver ratings spread out. The model's ratings are <span id="spread"></span> spread out in the 1960s than from 1990 on. With weighting on, every rating and score is multiplied by each season's (modern spread ÷ that era's spread): <span id="factors"></span>. That's averaged over a career by starts. From 1990 on is the reference, so the factor is 1. Turn it off to see the raw numbers.</p>
-      <p><b>What it can't see.</b> A team-mate model only knows how you did against the people in your car. A driver whose team-mates were very good (Hamilton against Rosberg, Button and Russell) looks closer to them than a driver who crushed weaker ones, and long careers include the late years. Peak and results cover some of that. Results reward having the best car; talent tries not to. Neither knows about team orders, illness or which car suited whom. Treat a few points either way as a tie.</p>
+      <p><b>Modern weighting</b> is your Messi-versus-Pelé switch, built on one measurement: how far apart team-mates in the same car qualified. <span id="spread"></span> Closer team-mates mean a deeper field. Not all of that shrinkage is driver depth (cars within a team were less equal, sessions less controlled), so the weighting takes the cube root of the ratio. That exponent is a judgement call. Factors by decade: <span id="factors"></span>, averaged over a career by starts. It scales the model and the results score, not the experts. Turn it off for raw numbers.</p>
+      <p><b>What it still can't see.</b> Everything rests on team-mates: a driver who never had a strong one is harder to place, and the chain between eras gets long. Team orders, illness, cars built around one driver and reliability luck are invisible. Expert lists mix talent with fame and achievement. Current drivers' ratings will move. Treat anything within about five points as a tie.</p>
     </details>
   </div>
 </main>
@@ -126,9 +129,10 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": 
 const TABS = [
   { id: "overall", label: "Overall", title: "The greatest of all time", lede: "Everything together: 40% what they won, 35% how good they were against the same car, 25% their best three-year peak." },
   { id: "results", label: "Results", title: "Who won the most", lede: "Titles, wins, poles, podiums and points, with every season scaled to 20 races so short 1950s seasons aren't punished. Pure achievement: the car counts." },
-  { id: "talent", label: "Talent", title: "Who was fastest, car taken out", lede: "Every race and qualifying session since 1950 modelled as driver + car. Team-mates sharing a car pin down the driver; drivers changing teams link the eras." },
+  { id: "talent", label: "Talent", title: "Who was best, car taken out", lede: "65% model: one-lap speed, race results against the car and clean-air race pace, all measured against team-mates and rated at each driver's best age. 35% what drivers, team bosses and published studies say." },
   { id: "peak", label: "Peak", title: "Best three-year stretch", lede: "The same driver-versus-car rating, but only each driver's best three consecutive seasons. Late-career years don't drag anyone down here." },
   { id: "pace", label: "Race pace (2005+)", title: "Clean-air race pace, 2005 on", lede: "This site's clean-air lap-time gaps to team-mates, chained into one ranking. The most direct speed measure there is, but only since 2005." },
+  { id: "experts", label: "Experts", title: "What the paddock thinks", lede: "No model here: all-time lists (led by the 217-driver poll), the team bosses' and drivers' own season votes, and published studies, combined. A source only counts once it could judge most of a career." },
   { id: "mates", label: "Team-mates", title: "Beating the other car", lede: "Share of races and qualifying sessions finishing ahead of a team-mate in the same car, every team-mate of their career. Both had to finish for a race to count." },
   { id: "compare", label: "Compare", title: "Settle it", lede: "Pick two drivers. Every measure side by side, their seasons on one chart, and their head-to-head if they shared a garage." },
 ];
@@ -140,12 +144,13 @@ const h2hRate = (h, k) => { const w = h[k + "w"] || 0, l = h[k + "l"] || 0; retu
 const sc = (d, k) => d[(wt ? "w" : "s") + k];
 const VAL = {
   overall: d => sc(d, "Overall"), results: d => sc(d, "Results"), talent: d => sc(d, "Talent"), peak: d => sc(d, "Peak"),
-  pace: d => d.sPace, mates: d => { const h = d.h2h, n = (h.rw || 0) + (h.rl || 0) + (h.qw || 0) + (h.ql || 0); return n >= 60 ? ((h.rw || 0) + (h.qw || 0)) / n * 100 : null; },
+  pace: d => d.sPace, experts: d => d.sExperts, mates: d => { const h = d.h2h, n = (h.rw || 0) + (h.rl || 0) + (h.qw || 0) + (h.ql || 0); return n >= 60 ? ((h.rw || 0) + (h.qw || 0)) / n * 100 : null; },
 };
 const STATS = {
   overall: d => `Results <b>${fmt(sc(d, "Results"))}</b> · Talent <b>${fmt(sc(d, "Talent"))}</b> · Peak <b>${fmt(sc(d, "Peak"))}</b><br>${d.titles} title${d.titles === 1 ? "" : "s"}, ${d.wins} wins`,
   results: d => `<b>${d.titles}</b> titles · <b>${d.wins}</b> wins · <b>${d.poles}</b> poles<br>${d.podiums} podiums · ${d.starts} starts · win ${pc(d.wins / d.starts)}`,
-  talent: d => `Race <b>${sg(d.tRace)}</b> · Qualifying <b>${sg(d.tQuali)}</b><br>Beat team-mate: races ${pcN(h2hRate(d.h2h, "r"))}, quali ${pcN(h2hRate(d.h2h, "q"))}`,
+  talent: d => `One-lap <b>${fmt(sc(d, "Speed"))}</b> · Race <b>${fmt(sc(d, "Race"))}</b>${d.sPace != null ? ` · Pace <b>${fmt(d.sPace)}</b>` : ""}<br>Model <b>${fmt(sc(d, "Model"))}</b> · Experts <b>${fmt(d.ex.E)}</b>${d.ex.est ? " (too new: estimate)" : ""}`,
+  experts: d => `All-time lists <b>${fmt(d.ex.A)}</b> · Season votes <b>${fmt(d.ex.B)}</b> · Studies <b>${fmt(d.ex.C)}</b><br>${esc(d.ex.notes.slice(0, 4).join(" · ") || "Not on any list")}`,
   peak: d => `Best stretch <b>${d.peakYears ? d.peakYears[0] + "–" + String(d.peakYears[1]).slice(2) : "–"}</b><br>${d.titles} title${d.titles === 1 ? "" : "s"} · career ${d.years[0]}–${d.years[1]}`,
   pace: d => `<b>${d.pace.v > 0 ? "+" : ""}${d.pace.v.toFixed(2)}%</b> vs the average driver<br>${d.pace.n} races of team-mate gaps`,
   mates: d => `Races <b>${d.h2h.rw || 0}–${d.h2h.rl || 0}</b> · Quali <b>${d.h2h.qw || 0}–${d.h2h.ql || 0}</b><br>${d.mates} team-mates`,
@@ -179,6 +184,7 @@ let rz; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() 
 const countFor = (t, e) => G.drivers.filter(d => d.years[1] >= e && (t !== "pace" || d.pace) && VAL[t](d) != null).length;
 const subFor = (t, e, w) => t === "compare" ? "Scores follow the Modern weighting switch above. Talent and peak need 20+ races in the model; race pace needs both drivers in the 2005+ data." :
   t === "pace" ? `${countFor(t, 0)} drivers with 15+ races of clean-air team-mate gaps since 2005.` :
+  t === "experts" ? `${countFor(t, e)} drivers the sources can judge${e ? ", raced " + e + " or later" : ""}. Lists score 100 for 1st, 60 for 5th, 40 for 10th; five seasons voted best on the grid count like 5th all-time. No era weighting: the experts did their own.` :
   t === "mates" ? `${countFor(t, e)} drivers with 60+ comparisons against team-mates${e ? ", raced " + e + " or later" : ""}. Raw, no weighting: beating a weak team-mate counts the same as beating a great one.` :
   `${countFor(t, e)} drivers${e ? " who raced in " + e + " or later" : " since 1950"}. ${w ? "Modern weighting on: older eras scaled by how shallow their fields were." : "Modern weighting off: raw model numbers."} Scores are out of 100 against the best in the full pool.`;
 const lockSub = () => {
@@ -194,7 +200,7 @@ const render = () => {
   TABS.forEach(t => $("t-" + t.id).setAttribute("aria-selected", t.id === tab));
   const T = TABS.find(t => t.id === tab); $("title").textContent = T.title; $("lede").textContent = T.lede;
   document.querySelectorAll("[data-era]").forEach(b => { b.setAttribute("aria-pressed", +b.dataset.era === era); b.disabled = tab === "pace" || tab === "compare"; });
-  $("wt").setAttribute("aria-pressed", wt); $("wt").disabled = tab === "pace" || tab === "mates";
+  $("wt").setAttribute("aria-pressed", wt); $("wt").disabled = tab === "pace" || tab === "mates" || tab === "experts";
   $("q").disabled = tab === "compare";
   $("rank").hidden = tab === "compare"; $("compare").hidden = tab !== "compare";
   $("sub").textContent = subFor(tab, era, wt);
@@ -221,7 +227,10 @@ $("rank").addEventListener("click", e => { const b = e.target.closest("[data-cmp
 const METRICS = [
   ["Overall score", d => sc(d, "Overall"), v => fmt(v)],
   ["Results score", d => sc(d, "Results"), v => fmt(v)],
-  ["Talent score", d => sc(d, "Talent"), v => fmt(v), "driver vs car, career"],
+  ["Talent score", d => sc(d, "Talent"), v => fmt(v), "65% model, 35% experts"],
+  ["One-lap speed", d => sc(d, "Speed"), v => fmt(v), "qualifying gaps to team-mates"],
+  ["Race results v car", d => sc(d, "Race"), v => fmt(v), "finishing positions, car removed"],
+  ["Experts score", d => d.ex.E, v => fmt(v), "polls, lists, published studies"],
   ["Peak score", d => sc(d, "Peak"), v => fmt(v), "best three seasons"],
   ["Race pace, 2005+", d => d.pace ? d.pace.v : null, v => (v > 0 ? "+" : "") + v.toFixed(2) + "%", "clean air, vs average driver"],
   ["World titles", d => d.titles, v => v],
@@ -254,16 +263,14 @@ const drawCompare = () => {
     <p class="verdict">${esc(lead)}.</p>
     <p class="note" style="min-height:1.5em">${esc(tmTxt || "They were never team-mates.")}</p>
     <div class="two"><div><table class="mt"><tbody>${rows}</tbody></table></div>
-    <div><h2>Season by season</h2><p class="note">Driver-versus-car rating each season (0 = an average driver in the same car)${wt ? ", scaled by modern weighting" : ""}. Rings = title seasons.</p><div class="chart" id="ch"></div>
+    <div><h2>Season by season</h2><p class="note">Model rating each season, one-lap and race combined, at his actual age (0 = an average driver in the same car)${wt ? ", scaled by modern weighting" : ""}. Rings = title seasons.</p><div class="chart" id="ch"></div>
     <div class="key"><span><i style="background:var(--s1)"></i>${esc(a.name)}</span><span><i style="background:var(--s2)"></i>${esc(b.name)}</span></div></div></div>`;
   $("ca").value = A; $("cb").value = B;
   $("ca").onchange = e => { A = e.target.value; go(); }; $("cb").onchange = e => { B = e.target.value; go(); };
   $("sw").onclick = () => { [A, B] = [B, A]; go(); };
   drawChart(a, b);
 };
-const depth = y => { const f = G.meta.depth.factor, ks = Object.keys(f).map(Number).sort((a, b) => a - b), m = ks.map(k => k + 5);
-  if (y <= m[0]) return f[ks[0]]; if (y >= m[m.length - 1]) return f[ks[ks.length - 1]];
-  for (let i = 1; i < m.length; i++) if (y <= m[i]) { const t = (y - m[i - 1]) / (m[i] - m[i - 1]); return f[ks[i - 1]] + t * (f[ks[i]] - f[ks[i - 1]]); } };
+const depth = y => G.meta.depth.byYear[y] ?? 1;
 const drawChart = (a, b) => {
   const W = 620, H = 300, L = 40, R = 70, T = 14, Bm = 28;
   const ser = [a, b].map(d => d.seasons.filter(s => s[7] != null).map(s => ({ y: s[0], v: s[7] * (wt ? depth(s[0]) : 1), s, d })));
@@ -308,9 +315,13 @@ const fromHash = () => {
 fetch("data/goat.json").then(r => r.json()).then(j => {
   G = j; G.drivers.forEach(d => D[d.id] = d);
   if (!D[A]) A = G.drivers[0].id; if (!D[B]) B = G.drivers[1].id;
-  const f = G.meta.depth.factor, sp = G.meta.depth.spread;
-  $("spread").textContent = sp["1960"] && G.meta.depth.reference ? `about ${(sp["1960"] / G.meta.depth.reference).toFixed(1)}×` : "more";
+  const f = G.meta.depth.factor, ty = G.meta.quali.typical, M = G.meta;
+  $("spread").textContent = `The typical gap was ${ty["1955"].toFixed(1)}% of a lap in 1955, ${ty["1975"].toFixed(1)}% in 1975, ${ty["1995"].toFixed(1)}% in 1995 and ${ty["2025"].toFixed(2)}% now.`;
+  $("qgap").textContent = `${ty["1955"].toFixed(1)}% apart in 1955 and ${ty["2025"].toFixed(2)}% now`;
   $("factors").textContent = Object.entries(f).map(([k, v]) => `${k}s ×${(+v).toFixed(2)}`).join(", ");
+  const ag = M.age.onelap, n2 = v => (v > 0 ? "+" : "−") + Math.abs(v).toFixed(2);
+  $("agecurve").textContent = `in one-lap speed: ${n2(ag[5])}% of lap time in a modern rookie season, ${n2(ag[1])}% for each year past 32`;
+  $("sources").innerHTML = [...M.experts.alltime, ...M.experts.season, ...M.experts.models].map(x => x.url ? `<a href="${esc(x.url)}" rel="noopener">${esc(x.name)}</a>` : esc(x.name)).join("; ");
   lockHead(); lockSub(); if (document.fonts) document.fonts.ready.then(() => { lockHead(); lockSub(); });
   addEventListener("hashchange", fromHash); fromHash();
 }).catch(e => { console.error(e); $("lede").textContent = "Couldn't load the rankings data."; });

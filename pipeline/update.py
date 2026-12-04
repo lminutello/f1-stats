@@ -45,5 +45,5 @@ run(P("pipeline", "combine.py"), P("pace", "data", "allyears.json"), *sorted(glo
 # history back end (every season since 1950), its cross-check, and the GOAT ratings
 run(P("pipeline", "history.py"), racedata(), P("history"))
 run(P("pipeline", "history_check.py"), P("history"), racedata(), P("history", "crosscheck.json"))
-run(P("pipeline", "goat.py"), P("history"), P("pace", "data", "allyears.json"), P("goat", "data", "goat.json"))
+run(P("pipeline", "goat.py"), P("history"), P("pace", "data"), P("goat", "data", "goat.json"))
 run(P("pipeline", "build_site.py"))
